@@ -35,6 +35,7 @@ private:
    void testUpdate();
    void testUpdate_stationaryFall();
    void testMakeDefunct();
+   void testMakeDefunct_spinsOnUpdate();
    void testBreakApart();
    void testOnCollision();
    void testDraw();

@@ -48,6 +48,7 @@ void TestSatellite::run()
    testUpdate();
    testUpdate_stationaryFall();
    testMakeDefunct();
+   testMakeDefunct_spinsOnUpdate();
    testBreakApart();
    testOnCollision();
    testDraw();
@@ -152,6 +153,32 @@ void TestSatellite::testMakeDefunct()
    // VERIFY
    assertUnit(satellite.defunct);
    assertUnit(satellite.isDefunct());
+   assertEqualsTolerance(
+      std::abs(satellite.uncontrolledRotationRate),
+      Satellite::UNCONTROLLED_SPIN_SPEED,
+      0.000001);
+   assertEquals(satellite.rotationRate, satellite.uncontrolledRotationRate);
+}
+
+void TestSatellite::testMakeDefunct_spinsOnUpdate()
+{
+   // SETUP
+   TestSatellite satellite(
+      Position(0.0, 42164000.0),
+      Velocity(-3100.0, 0.0),
+      Angle(0.0),
+      0.0);
+   satellite.makeDefunct();
+   double expectedAngle = satellite.uncontrolledRotationRate * 48.0;
+
+   // TEST
+   satellite.update(48.0);
+
+   // VERIFY
+   assertEqualsTolerance(
+      satellite.getOrientation().getRadians(),
+      expectedAngle,
+      0.00001);
 }
 
 void TestSatellite::testBreakApart()

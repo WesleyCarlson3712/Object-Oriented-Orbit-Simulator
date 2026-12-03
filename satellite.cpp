@@ -8,6 +8,7 @@
  ************************************************************************/
 
 #include "satellite.h"
+#include "uiDraw.h"
 
 /*********************************************
  * Satellite : DEFAULT CONSTRUCTOR
@@ -51,6 +52,9 @@ void Satellite::update(double time)
    updatePosition(acceleration, time);
    updateVelocity(acceleration, time);
    updateRotation(time);
+
+   if (!defunct && random(0, DEFUNCT_CHANCE_FRAMES) == 0)
+      makeDefunct();
 }
 
 /*********************************************
@@ -89,5 +93,7 @@ bool Satellite::isDefunct() const
  *********************************************/
 void Satellite::beginUncontrolledSpin()
 {
-   uncontrolledRotationRate = 0.0;
+   double direction = (random(0, 2) == 0) ? 1.0 : -1.0;
+   uncontrolledRotationRate = direction * UNCONTROLLED_SPIN_SPEED;
+   rotationRate = uncontrolledRotationRate;
 }
