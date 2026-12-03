@@ -63,36 +63,42 @@ public:
          Position(-36515095.13, 21082000.0),
          Velocity(2050.0, 2684.68)));
 
-      // 6 GPS Satellites in 20,180 km orbit (always facing Earth)
+      // 6 GPS Satellites in 20,180 km orbit (initially facing Earth with exact angular velocity)
       // 1. (0.0 m, 26,560,000.0 m)
       satellites.push_back(new GPS(
          Position(0.0, 26560000.0),
-         Velocity(-3880.0, 0.0)));
+         Velocity(-3880.0, 0.0),
+         Angle(Angle::PI / 2.0)));
 
       // 2. (23,001,634.72 m, 13,280,000.0 m)
       satellites.push_back(new GPS(
          Position(23001634.72, 13280000.0),
-         Velocity(-1940.00, 3360.18)));
+         Velocity(-1940.00, 3360.18),
+         Angle(5.0 * Angle::PI / 6.0)));
 
       // 3. (23,001,634.72 m, -13,280,000.0 m)
       satellites.push_back(new GPS(
          Position(23001634.72, -13280000.0),
-         Velocity(1940.00, 3360.18)));
+         Velocity(1940.00, 3360.18),
+         Angle(-5.0 * Angle::PI / 6.0)));
 
       // 4. (0.0 m, -26,560,000.0 m)
       satellites.push_back(new GPS(
          Position(0.0, -26560000.0),
-         Velocity(3880.0, 0.0)));
+         Velocity(3880.0, 0.0),
+         Angle(-Angle::PI / 2.0)));
 
       // 5. (-23,001,634.72 m, -13,280,000.0 m)
       satellites.push_back(new GPS(
          Position(-23001634.72, -13280000.0),
-         Velocity(1940.00, -3360.18)));
+         Velocity(1940.00, -3360.18),
+         Angle(-Angle::PI / 6.0)));
 
       // 6. (-23,001,634.72 m, 13,280,000.0 m)
       satellites.push_back(new GPS(
          Position(-23001634.72, 13280000.0),
-         Velocity(-1940.00, -3360.18)));
+         Velocity(-1940.00, -3360.18),
+         Angle(Angle::PI / 6.0)));
 
       // Hubble Space Telescope in GEO
       satellites.push_back(new Hubble(

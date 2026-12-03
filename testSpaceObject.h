@@ -16,13 +16,13 @@ class TestSpaceObject : public SpaceObject, public UnitTest
 public:
    void update(double time) override;
    void draw(ogstream&) override;
-   std::vector<SpaceObject*> breakApart() override;
 
    void run();
 
 private:
    void construct_default();
    void testDestroy();
+   void testOnCollision();
    void testRotate();
    void testUpdateRotation();
    void testCollidesWith();

@@ -37,9 +37,9 @@ void TestSatellite::draw(ogstream& out)
    out.drawGPS(position, orientation.getRadians());
 }
 
-std::vector<SpaceObject*> TestSatellite::breakApart()
+void TestSatellite::breakApart(std::vector<SpaceObject*>& spawned)
 {
-   return {};
+   (void)spawned;
 }
 
 void TestSatellite::run()
@@ -48,7 +48,9 @@ void TestSatellite::run()
    testUpdate();
    testUpdate_stationaryFall();
    testMakeDefunct();
+   testMakeDefunct_spinsOnUpdate();
    testBreakApart();
+   testOnCollision();
    testDraw();
 
    // Polymorphic satellite subtype tests
@@ -63,12 +65,15 @@ void TestSatellite::run()
 
 void TestSatellite::testConstruct_default()
 {
-   TestSatellite satellite(
-      Position(0.0, 42164000.0),
-      Velocity(-3100.0, 0.0),
-      Angle(-Angle::PI / 2.0),
-      0.0);
+   // SETUP
+   Position pos(0.0, 42164000.0);
+   Velocity vel(-3100.0, 0.0);
+   Angle orient(-Angle::PI / 2.0);
 
+   // TEST
+   TestSatellite satellite(pos, vel, orient, 0.0);
+
+   // VERIFY
    assertUnit(!satellite.defunct);
    assertEquals(satellite.position.getMetersX(), 0.0);
    assertEquals(satellite.position.getMetersY(), 42164000.0);
@@ -79,20 +84,22 @@ void TestSatellite::testConstruct_default()
 
 void TestSatellite::testUpdate()
 {
+   // SETUP
    TestSatellite satellite(
       Position(0.0, 42164000.0),
       Velocity(-3100.0, 0.0),
       Angle(-Angle::PI / 2.0),
       0.0);
-
    const double earthGravitationalParameter = 3.986004418e14;
    const double initialRadius = 42164000.0;
    const double gravity =
       earthGravitationalParameter /
       (initialRadius * initialRadius);
 
+   // TEST
    satellite.update(1.0);
 
+   // VERIFY
    const double expectedX = -3100.0;
    const double expectedY = initialRadius - 0.5 * gravity;
    const double expectedDY = -gravity;
@@ -106,20 +113,22 @@ void TestSatellite::testUpdate()
 
 void TestSatellite::testUpdate_stationaryFall()
 {
+   // SETUP
    TestSatellite satellite(
       Position(0.0, 42164000.0),
       Velocity(0.0, 0.0),
       Angle(0.0),
       0.0);
-
    const double earthGravitationalParameter = 3.986004418e14;
    const double initialRadius = 42164000.0;
    const double gravity =
       earthGravitationalParameter /
       (initialRadius * initialRadius);
 
+   // TEST
    satellite.update(2.0);
 
+   // VERIFY
    const double expectedY = initialRadius - 0.5 * gravity * 4.0;
    const double expectedDY = -gravity * 2.0;
 
@@ -131,45 +140,101 @@ void TestSatellite::testUpdate_stationaryFall()
 
 void TestSatellite::testMakeDefunct()
 {
+   // SETUP
    TestSatellite satellite(
       Position(0.0, 42164000.0),
       Velocity(-3100.0, 0.0),
       Angle(-Angle::PI / 2.0),
       0.0);
 
+   // TEST
    satellite.makeDefunct();
 
+   // VERIFY
    assertUnit(satellite.defunct);
    assertUnit(satellite.isDefunct());
+   assertEqualsTolerance(
+      std::abs(satellite.uncontrolledRotationRate),
+      Satellite::UNCONTROLLED_SPIN_SPEED,
+      0.000001);
+   assertEquals(satellite.rotationRate, satellite.uncontrolledRotationRate);
+}
+
+void TestSatellite::testMakeDefunct_spinsOnUpdate()
+{
+   // SETUP
+   TestSatellite satellite(
+      Position(0.0, 42164000.0),
+      Velocity(-3100.0, 0.0),
+      Angle(0.0),
+      0.0);
+   satellite.makeDefunct();
+   double expectedAngle = satellite.uncontrolledRotationRate * 48.0;
+
+   // TEST
+   satellite.update(48.0);
+
+   // VERIFY
+   assertEqualsTolerance(
+      satellite.getOrientation().getRadians(),
+      expectedAngle,
+      0.00001);
 }
 
 void TestSatellite::testBreakApart()
 {
+   // SETUP
    TestSatellite satellite(
       Position(0.0, 42164000.0),
       Velocity(-3100.0, 0.0),
       Angle(-Angle::PI / 2.0),
       0.0);
+   std::vector<SpaceObject*> parts;
 
-   std::vector<SpaceObject*> parts = satellite.breakApart();
+   // TEST
+   satellite.breakApart(parts);
 
+   // VERIFY
    assertUnit(parts.empty());
+}
+
+void TestSatellite::testOnCollision()
+{
+   // SETUP
+   TestSatellite satellite(
+      Position(0.0, 42164000.0),
+      Velocity(-3100.0, 0.0),
+      Angle(-Angle::PI / 2.0),
+      0.0);
+   std::vector<SpaceObject*> spawned;
+
+   // TEST
+   satellite.onCollision(spawned);
+
+   // VERIFY
+   assertUnit(!satellite.isAlive());
+   assertUnit(spawned.empty());
 }
 
 void TestSatellite::testDraw()
 {
+   // SETUP
    TestSatellite satellite(
       Position(100.0, 200.0),
       Velocity(-3100.0, 0.0),
       Angle(0.5),
       0.0);
-
    Position pt;
    ogstreamFake fake(pt);
-   satellite.draw(fake);
-   fake.str("");
 
-   assertUnit(true);
+   // TEST
+   satellite.draw(fake);
+
+   // VERIFY
+   assertUnit(fake.str().find("GPS") != std::string::npos);
+
+   // TEARDOWN
+   fake.str("");
 }
 
 /*********************************************************
@@ -177,16 +242,24 @@ void TestSatellite::testDraw()
  *********************************************************/
 void TestSatellite::testSputnik()
 {
+   // SETUP
    Sputnik sputnik;
-   assertUnit(sputnik.isAlive());
-   assertEquals(sputnik.getRadius(), 4.0);
-
    Position pt;
    ogstreamFake fake(pt);
-   sputnik.draw(fake);
-   fake.str("");
+   std::vector<SpaceObject*> parts;
 
-   assertUnit(sputnik.breakApart().empty());
+   // TEST
+   sputnik.draw(fake);
+   sputnik.breakApart(parts);
+
+   // VERIFY
+   assertUnit(sputnik.isAlive());
+   assertEquals(sputnik.getRadius(), 4.0);
+   assertUnit(fake.str().find("Sputnik") != std::string::npos);
+   assertUnit(parts.empty());
+
+   // TEARDOWN
+   fake.str("");
 }
 
 /*********************************************************
@@ -194,24 +267,30 @@ void TestSatellite::testSputnik()
  *********************************************************/
 void TestSatellite::testGPS()
 {
+   // SETUP
    GPS gps;
-   assertUnit(gps.isAlive());
-   assertEquals(gps.getRadius(), 12.0);
-   assertEquals(gps.getPosition().getMetersX(), 0.0);
-   assertEquals(gps.getPosition().getMetersY(), 42164000.0);
-   assertEquals(gps.getVelocity().getDX(), -3100.0);
-   assertEquals(gps.getVelocity().getDY(), 0.0);
-
    Position pt;
    ogstreamFake fake(pt);
+   std::vector<SpaceObject*> parts;
+   double initialOrientation = gps.getOrientation().getRadians();
+
+   // TEST
    gps.draw(fake);
+   gps.breakApart(parts);
+   gps.update(48.0);
+
+   // VERIFY
+   assertUnit(gps.isAlive());
+   assertEquals(gps.getRadius(), 12.0);
+   assertUnit(fake.str().find("GPS") != std::string::npos);
+   assertUnit(parts.empty());
+   assertEqualsTolerance(
+      gps.getOrientation().getRadians(),
+      initialOrientation + GPS::GPS_ROTATION_RATE * 48.0,
+      0.0001);
+
+   // TEARDOWN
    fake.str("");
-
-   assertUnit(gps.breakApart().empty());
-
-   // Verify GPS updates orientation to face Earth
-   gps.update(1.0);
-   assertEqualsTolerance(gps.getOrientation().getRadians(), Angle::PI / 2.0, 0.01);
 }
 
 /*********************************************************
@@ -219,16 +298,24 @@ void TestSatellite::testGPS()
  *********************************************************/
 void TestSatellite::testHubble()
 {
+   // SETUP
    Hubble hubble;
-   assertUnit(hubble.isAlive());
-   assertEquals(hubble.getRadius(), 10.0);
-
    Position pt;
    ogstreamFake fake(pt);
-   hubble.draw(fake);
-   fake.str("");
+   std::vector<SpaceObject*> parts;
 
-   assertUnit(hubble.breakApart().empty());
+   // TEST
+   hubble.draw(fake);
+   hubble.breakApart(parts);
+
+   // VERIFY
+   assertUnit(hubble.isAlive());
+   assertEquals(hubble.getRadius(), 10.0);
+   assertUnit(fake.str().find("Hubble") != std::string::npos);
+   assertUnit(parts.empty());
+
+   // TEARDOWN
+   fake.str("");
 }
 
 /*********************************************************
@@ -236,16 +323,24 @@ void TestSatellite::testHubble()
  *********************************************************/
 void TestSatellite::testCrewDragon()
 {
+   // SETUP
    CrewDragon dragon;
-   assertUnit(dragon.isAlive());
-   assertEquals(dragon.getRadius(), 7.0);
-
    Position pt;
    ogstreamFake fake(pt);
-   dragon.draw(fake);
-   fake.str("");
+   std::vector<SpaceObject*> parts;
 
-   assertUnit(dragon.breakApart().empty());
+   // TEST
+   dragon.draw(fake);
+   dragon.breakApart(parts);
+
+   // VERIFY
+   assertUnit(dragon.isAlive());
+   assertEquals(dragon.getRadius(), 7.0);
+   assertUnit(fake.str().find("CrewDragon") != std::string::npos);
+   assertUnit(parts.empty());
+
+   // TEARDOWN
+   fake.str("");
 }
 
 /*********************************************************
@@ -253,14 +348,22 @@ void TestSatellite::testCrewDragon()
  *********************************************************/
 void TestSatellite::testStarlink()
 {
+   // SETUP
    Starlink starlink;
-   assertUnit(starlink.isAlive());
-   assertEquals(starlink.getRadius(), 6.0);
-
    Position pt;
    ogstreamFake fake(pt);
-   starlink.draw(fake);
-   fake.str("");
+   std::vector<SpaceObject*> parts;
 
-   assertUnit(starlink.breakApart().empty());
+   // TEST
+   starlink.draw(fake);
+   starlink.breakApart(parts);
+
+   // VERIFY
+   assertUnit(starlink.isAlive());
+   assertEquals(starlink.getRadius(), 6.0);
+   assertUnit(fake.str().find("Starlink") != std::string::npos);
+   assertUnit(parts.empty());
+
+   // TEARDOWN
+   fake.str("");
 }

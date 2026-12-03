@@ -51,16 +51,21 @@ public:
    virtual void draw(ogstream& out) = 0;
 
    /*********************************************
-    * BREAK APART
-    * Return the objects created when this object breaks apart.
+    * ON COLLISION
+    * Handle a collision by marking this object inactive.
+    * Subclasses may override to spawn parts or fragments.
     *********************************************/
-   virtual std::vector<SpaceObject*> breakApart() = 0;
+   virtual void onCollision(std::vector<SpaceObject*>& spawned)
+   {
+      (void)spawned;
+      destroy();
+   }
 
    /*********************************************
     * COLLIDES WITH
     * Determine whether this object overlaps another object.
     *********************************************/
-   bool collidesWith(SpaceObject& other) const;
+   bool collidesWith(const SpaceObject& other) const;
 
    /*********************************************
     * IS ALIVE
