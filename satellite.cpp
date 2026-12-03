@@ -40,17 +40,23 @@ Satellite::Satellite(const Position& position,
 
 /*********************************************
  * Satellite : UPDATE
- * Advance the satellite through one time step.
+ * Advance the satellite through one time step using
+ * Velocity Verlet integration to conserve orbital energy.
  *********************************************/
 void Satellite::update(double time)
 {
    if (!isAlive())
       return;
 
-   Acceleration acceleration = computeGravity();
+   Acceleration accelStart = computeGravity();
+   updatePosition(accelStart, time);
 
-   updatePosition(acceleration, time);
-   updateVelocity(acceleration, time);
+   Acceleration accelEnd = computeGravity();
+   Acceleration avgAccel(
+      0.5 * (accelStart.getDDX() + accelEnd.getDDX()),
+      0.5 * (accelStart.getDDY() + accelEnd.getDDY()));
+
+   updateVelocity(avgAccel, time);
    updateRotation(time);
 
    if (!defunct && random(0, DEFUNCT_CHANCE_FRAMES) == 0)
