@@ -19,8 +19,9 @@ class GPS : public Satellite
 {
 public:
    // Exact angular velocity for GPS orbit to continuously face Earth (rad/sec)
+   // Orbital period at r = 26,560 km, v = 3,880 m/s is 30.057 player seconds at 30 fps
    static constexpr double GPS_ROTATION_RATE =
-      -(3.14159 * 2.0 / 30.3) * ((48.0 * 60.0) / (24.0 * 60.0 * 60.0)) / 48.0;
+      -(2.0 * Angle::PI / 30.057) * ((48.0 * 60.0) / (24.0 * 60.0 * 60.0)) / 48.0;
 
    GPS();
    GPS(const Position& position,

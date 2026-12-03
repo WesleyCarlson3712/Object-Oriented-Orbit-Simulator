@@ -191,6 +191,9 @@
     <ClInclude Include="testStar.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="simulation.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

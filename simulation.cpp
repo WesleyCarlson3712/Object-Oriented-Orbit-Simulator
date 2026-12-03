@@ -2,175 +2,289 @@
  * 1. Name:
  *      Wesley Carlson
  * 2. Assignment Name:
- *      Lab 09: Orbit One Satellite (Full Orbit Simulator Demonstration)
+ *      Lab 12: Orbit Parts and Fragments
  * 3. Assignment Description:
- *      Simulate satellites orbiting the earth with Dream Chaser ship.
+ *      Simulate satellites, parts, fragments, projectiles, and
+ *      collisions around Earth with the Dream Chaser ship.
  *****************************************************************/
 
+#include "simulation.h"
 #include "uiInteract.h" // for INTERFACE
 #include "uiDraw.h"     // for RANDOM and DRAW*
 #include "position.h"   // for POINT
-#include "earth.h"
 #include "satellite.h"
 #include "gps.h"
 #include "sputnik.h"
 #include "hubble.h"
 #include "crewDragon.h"
 #include "starlink.h"
-#include "ship.h"
-#include "star.h"
 #include "test.h"
-#include <vector>
 
 const double SIMULATION_SECONDS_PER_FRAME = 48.0;
 
-/*************************************************************************
- * Simulation
- * Everything pertaining to the orbit simulation.
- *************************************************************************/
-class Simulation
+/**********************************************************************
+ * Simulation : CONSTRUCTOR
+ * Initialize the ship, Earth, and optionally populate the initial fleet.
+ **********************************************************************/
+Simulation::Simulation(bool populateDefault) :
+   ship(Position(-450.0 * 128000.0, 450.0 * 128000.0),
+        Velocity(0.0, -2000.0),
+        Angle(-3.0 * Angle::PI / 4.0)),
+   earth()
 {
-public:
-   Simulation() :
-      ship(Position(-450.0 * 128000.0, 450.0 * 128000.0),
-           Velocity(0.0, -2000.0),
-           Angle(-3.0 * Angle::PI / 4.0)),
-      earth()
-   {
+   if (populateDefault)
       createInitialObjects();
-   }
+}
 
-   ~Simulation()
-   {
-      for (Satellite* pSatellite : satellites)
-         delete pSatellite;
-      satellites.clear();
-   }
+/**********************************************************************
+ * Simulation : DESTRUCTOR
+ * Release all dynamically allocated space objects.
+ **********************************************************************/
+Simulation::~Simulation()
+{
+   for (SpaceObject* pObject : objects)
+      delete pObject;
+   objects.clear();
+}
 
-   /**********************************************************************
-    * CREATE INITIAL OBJECTS
-    * Instantiate all satellites according to design specifications.
-    **********************************************************************/
-   void createInitialObjects()
-   {
-      // 50 background twinkling stars
-      stars.reserve(50);
-      for (int i = 0; i < 50; ++i)
-         stars.emplace_back(1000.0, 1000.0);
+/**********************************************************************
+ * Simulation : ADD OBJECT
+ * Transfer ownership of a newly allocated space object to Simulation.
+ **********************************************************************/
+void Simulation::addObject(SpaceObject* pObject)
+{
+   if (pObject)
+      objects.push_back(pObject);
+}
 
-      // Sputnik: elliptical, retrograde orbit
-      satellites.push_back(new Sputnik(
-         Position(-36515095.13, 21082000.0),
-         Velocity(2050.0, 2684.68)));
+/**********************************************************************
+ * Simulation : COLLIDES WITH EARTH
+ * Determine whether a space object overlaps Earth's surface.
+ **********************************************************************/
+bool Simulation::collidesWithEarth(const SpaceObject& object) const
+{
+   double objectRadiusMeters = object.getRadius() * object.getPosition().getZoom();
+   double collisionDistance = earth.getRadius() + objectRadiusMeters;
+   return computeDistance(object.getPosition(), earth.getPosition()) <= collisionDistance;
+}
 
-      // 6 GPS Satellites in 20,180 km orbit (initially facing Earth with exact angular velocity)
-      // 1. (0.0 m, 26,560,000.0 m)
-      satellites.push_back(new GPS(
-         Position(0.0, 26560000.0),
-         Velocity(-3880.0, 0.0),
-         Angle(Angle::PI / 2.0)));
+/**********************************************************************
+ * Simulation : CREATE INITIAL OBJECTS
+ * Instantiate all satellites and background stars per design spec.
+ **********************************************************************/
+void Simulation::createInitialObjects()
+{
+   // 50 background twinkling stars
+   stars.reserve(50);
+   for (int i = 0; i < 50; ++i)
+      stars.emplace_back(1000.0, 1000.0);
 
-      // 2. (23,001,634.72 m, 13,280,000.0 m)
-      satellites.push_back(new GPS(
-         Position(23001634.72, 13280000.0),
-         Velocity(-1940.00, 3360.18),
-         Angle(5.0 * Angle::PI / 6.0)));
+   // Sputnik: elliptical, retrograde orbit
+   addObject(new Sputnik(
+      Position(-36515095.13, 21082000.0),
+      Velocity(2050.0, 2684.68)));
 
-      // 3. (23,001,634.72 m, -13,280,000.0 m)
-      satellites.push_back(new GPS(
-         Position(23001634.72, -13280000.0),
-         Velocity(1940.00, 3360.18),
-         Angle(-5.0 * Angle::PI / 6.0)));
+   // 6 GPS Satellites in 20,180 km orbit (initially facing Earth with exact angular velocity)
+   // 1. (0.0 m, 26,560,000.0 m)
+   addObject(new GPS(
+      Position(0.0, 26560000.0),
+      Velocity(-3880.0, 0.0),
+      Angle(Angle::PI / 2.0)));
 
-      // 4. (0.0 m, -26,560,000.0 m)
-      satellites.push_back(new GPS(
-         Position(0.0, -26560000.0),
-         Velocity(3880.0, 0.0),
-         Angle(-Angle::PI / 2.0)));
+   // 2. (23,001,634.72 m, 13,280,000.0 m)
+   addObject(new GPS(
+      Position(23001634.72, 13280000.0),
+      Velocity(-1940.00, 3360.18),
+      Angle(5.0 * Angle::PI / 6.0)));
 
-      // 5. (-23,001,634.72 m, -13,280,000.0 m)
-      satellites.push_back(new GPS(
-         Position(-23001634.72, -13280000.0),
-         Velocity(1940.00, -3360.18),
-         Angle(-Angle::PI / 6.0)));
+   // 3. (23,001,634.72 m, -13,280,000.0 m)
+   addObject(new GPS(
+      Position(23001634.72, -13280000.0),
+      Velocity(1940.00, 3360.18),
+      Angle(-5.0 * Angle::PI / 6.0)));
 
-      // 6. (-23,001,634.72 m, 13,280,000.0 m)
-      satellites.push_back(new GPS(
-         Position(-23001634.72, 13280000.0),
-         Velocity(-1940.00, -3360.18),
-         Angle(Angle::PI / 6.0)));
+   // 4. (0.0 m, -26,560,000.0 m)
+   addObject(new GPS(
+      Position(0.0, -26560000.0),
+      Velocity(3880.0, 0.0),
+      Angle(-Angle::PI / 2.0)));
 
-      // Hubble Space Telescope in GEO
-      satellites.push_back(new Hubble(
-         Position(0.0, -42164000.0),
-         Velocity(3100.0, 0.0)));
+   // 5. (-23,001,634.72 m, -13,280,000.0 m)
+   addObject(new GPS(
+      Position(-23001634.72, -13280000.0),
+      Velocity(1940.00, -3360.18),
+      Angle(-Angle::PI / 6.0)));
 
-      // SpaceX Crew Dragon in LEO
-      satellites.push_back(new CrewDragon(
-         Position(0.0, 8000000.0),
-         Velocity(-7900.0, 0.0)));
+   // 6. (-23,001,634.72 m, 13,280,000.0 m)
+   addObject(new GPS(
+      Position(-23001634.72, 13280000.0),
+      Velocity(-1940.00, -3360.18),
+      Angle(Angle::PI / 6.0)));
 
-      // SpaceX Starlink in VLEO
-      satellites.push_back(new Starlink(
-         Position(0.0, -13020000.0),
-         Velocity(5800.0, 0.0)));
-   }
+   // Hubble Space Telescope in GEO
+   addObject(new Hubble(
+      Position(0.0, -42164000.0),
+      Velocity(3100.0, 0.0)));
 
-   /**********************************************************************
-    * HANDLE INPUT
-    * Read user keyboard inputs and adjust ship orientation and thrust.
-    **********************************************************************/
-   void handleInput(const Interface* pUI)
-   {
-      if (!pUI)
-         return;
+   // SpaceX Crew Dragon in LEO
+   addObject(new CrewDragon(
+      Position(0.0, 8000000.0),
+      Velocity(-7900.0, 0.0)));
 
-      // Turning controls
-      if (pUI->isLeft())
-         ship.turn(-0.1);
-      if (pUI->isRight())
-         ship.turn(0.1);
+   // SpaceX Starlink in VLEO
+   addObject(new Starlink(
+      Position(0.0, -13020000.0),
+      Velocity(5800.0, 0.0)));
+}
 
-      // Main thruster activation (down or up arrow)
-      ship.setThrust(pUI->isUp() || pUI->isDown());
+/**********************************************************************
+ * Simulation : HANDLE INPUT
+ * Read user keyboard inputs and adjust ship orientation and thrust.
+ **********************************************************************/
+void Simulation::handleInput(const Interface* pUI)
+{
+   if (!pUI || !ship.isAlive())
+      return;
 
-      // Fire weapon (stub)
-      if (pUI->isSpace())
-         ship.fire();
-   }
+   // Turning controls
+   if (pUI->isLeft())
+      ship.turn(-0.1);
+   if (pUI->isRight())
+      ship.turn(0.1);
 
-   void update(double time)
-   {
-      for (Star& star : stars)
-         star.update();
+   // Main thruster activation (down or up arrow)
+   ship.setThrust(pUI->isUp() || pUI->isDown());
 
+   // Fire weapon (stub until Projectile is merged)
+   if (pUI->isSpace())
+      ship.fire();
+}
+
+/**********************************************************************
+ * Simulation : UPDATE
+ * Advance physics for all entities, resolve collisions, and clean up.
+ **********************************************************************/
+void Simulation::update(double time)
+{
+   for (Star& star : stars)
+      star.update();
+
+   if (ship.isAlive())
       ship.update(time);
 
-      for (Satellite* pSatellite : satellites)
-         pSatellite->update(time);
-
-      earth.update(time);
-   }
-
-   void draw(ogstream& gout)
+   for (SpaceObject* pObject : objects)
    {
-      for (Star& star : stars)
-         star.draw(gout);
-
-      earth.draw(gout);
-
-      for (Satellite* pSatellite : satellites)
-         pSatellite->draw(gout);
-
-      ship.draw(gout);
+      if (pObject && pObject->isAlive())
+         pObject->update(time);
    }
 
-private:
-   Ship ship;
-   Earth earth;
-   std::vector<Satellite*> satellites;
-   std::vector<Star> stars;
-};
+   earth.update(time);
+
+   handleCollisions();
+   removeInactive();
+}
+
+/**********************************************************************
+ * Simulation : HANDLE COLLISIONS
+ * Detect Earth and pairwise object collisions, triggering polymorphic
+ * breakup/destruction and appending newly spawned debris afterward.
+ **********************************************************************/
+void Simulation::handleCollisions()
+{
+   std::vector<SpaceObject*> spawned;
+
+   // 1. Check Earth collisions for all orbiting objects
+   for (SpaceObject* pObject : objects)
+   {
+      if (pObject && pObject->isAlive() && collidesWithEarth(*pObject))
+         pObject->onCollision(spawned);
+   }
+
+   // 2. Check Earth collision for the Ship
+   if (ship.isAlive() && collidesWithEarth(ship))
+      ship.onCollision(spawned);
+
+   // 3. Check Ship collisions against all alive objects
+   if (ship.isAlive())
+   {
+      for (SpaceObject* pObject : objects)
+      {
+         if (pObject && pObject->isAlive() && ship.collidesWith(*pObject))
+         {
+            ship.onCollision(spawned);
+            pObject->onCollision(spawned);
+            break;
+         }
+      }
+   }
+
+   // 4. Check pairwise collisions among all alive objects
+   for (size_t i = 0; i < objects.size(); ++i)
+   {
+      SpaceObject* pFirst = objects[i];
+      if (!pFirst || !pFirst->isAlive())
+         continue;
+
+      for (size_t j = i + 1; j < objects.size(); ++j)
+      {
+         SpaceObject* pSecond = objects[j];
+         if (!pSecond || !pSecond->isAlive())
+            continue;
+
+         if (pFirst->collidesWith(*pSecond))
+         {
+            pFirst->onCollision(spawned);
+            pSecond->onCollision(spawned);
+            break;
+         }
+      }
+   }
+
+   // 5. Add newly spawned parts/fragments after collision resolution
+   for (SpaceObject* pNewObject : spawned)
+      addObject(pNewObject);
+}
+
+/**********************************************************************
+ * Simulation : REMOVE INACTIVE
+ * Delete and remove all inactive or expired space objects.
+ **********************************************************************/
+void Simulation::removeInactive()
+{
+   for (auto it = objects.begin(); it != objects.end(); )
+   {
+      if (!(*it) || !(*it)->isAlive())
+      {
+         delete *it;
+         it = objects.erase(it);
+      }
+      else
+      {
+         ++it;
+      }
+   }
+}
+
+/**********************************************************************
+ * Simulation : DRAW
+ * Draw stars, Earth, active space objects, and the ship.
+ **********************************************************************/
+void Simulation::draw(ogstream& gout)
+{
+   for (Star& star : stars)
+      star.draw(gout);
+
+   earth.draw(gout);
+
+   for (SpaceObject* pObject : objects)
+   {
+      if (pObject && pObject->isAlive())
+         pObject->draw(gout);
+   }
+
+   if (ship.isAlive())
+      ship.draw(gout);
+}
 
 /*************************************
  * All the interesting work happens here, when
