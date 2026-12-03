@@ -160,6 +160,7 @@
     <ClCompile Include="testPosition.cpp" />
     <ClCompile Include="testSatellite.cpp" />
     <ClCompile Include="testShip.cpp" />
+    <ClCompile Include="testSimulation.cpp" />
     <ClCompile Include="testSpaceObject.cpp" />
     <ClCompile Include="testStar.cpp" />
     <ClCompile Include="testThrust.cpp" />
@@ -189,6 +190,7 @@
     <ClInclude Include="testEarth.h" />
     <ClInclude Include="testSatellite.h" />
     <ClInclude Include="testShip.h" />
+    <ClInclude Include="testSimulation.h" />
     <ClInclude Include="testSpaceObject.h" />
     <ClInclude Include="testAngle.h" />
     <ClInclude Include="testPosition.h" />

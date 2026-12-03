@@ -18,6 +18,7 @@
 #include "testThrust.h"
 #include "testShip.h"
 #include "testStar.h"
+#include "testSimulation.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -48,6 +49,7 @@ void testRunner()
    TestThrust().run();
    TestShip().run();
    TestStar().run();
+   TestSimulation().run();
 
    std::cout << std::flush;
 }
