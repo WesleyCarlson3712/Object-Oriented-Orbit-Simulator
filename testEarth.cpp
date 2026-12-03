@@ -19,8 +19,12 @@ void TestEarth::run()
 
 void TestEarth::construct_default()
 {
+   // SETUP
+
+   // TEST
    Earth earth;
 
+   // VERIFY
    assertEquals(earth.position.getMetersX(), 0.0);
    assertEquals(earth.position.getMetersY(), 0.0);
    assertEquals(earth.orientation.getRadians(), 0.0);
@@ -31,14 +35,16 @@ void TestEarth::construct_default()
 
 void TestEarth::update()
 {
+   // SETUP
    Earth earth;
-
    const double seconds = 48.0;
    const double expected =
       -2.0 * Angle::PI * seconds / (24.0 * 60.0 * 60.0);
 
+   // TEST
    earth.update(seconds);
 
+   // VERIFY
    assertEqualsTolerance(
       earth.orientation.getRadians(),
       expected,

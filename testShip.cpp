@@ -34,8 +34,12 @@ void TestShip::run()
 
 void TestShip::construct_default()
 {
+   // SETUP
+
+   // TEST
    Ship ship;
 
+   // VERIFY
    assertEquals(ship.radius, 10.0);
    assertEquals(ship.position.getMetersX(), 0.0);
    assertEquals(ship.position.getMetersY(), 42164000.0);
@@ -48,13 +52,16 @@ void TestShip::construct_default()
 
 void TestShip::construct_nonDefault()
 {
+   // SETUP
    Position pos(100.0, 200.0);
    Velocity vel(300.0, 400.0);
    Angle angle(1.5);
    double rate = 0.05;
 
+   // TEST
    Ship ship(pos, vel, angle, rate);
 
+   // VERIFY
    assertEquals(ship.radius, 10.0);
    assertEquals(ship.position.getMetersX(), 100.0);
    assertEquals(ship.position.getMetersY(), 200.0);
@@ -67,45 +74,60 @@ void TestShip::construct_nonDefault()
 
 void TestShip::setThrust()
 {
+   // SETUP
    Ship ship;
 
+   // TEST
    ship.setThrust(true);
-   assertUnit(ship.isThrusting());
-   assertUnit(ship.engine.isActive());
-
+   bool afterEnable = ship.isThrusting();
+   bool engineAfterEnable = ship.engine.isActive();
    ship.setThrust(false);
-   assertUnit(!ship.isThrusting());
-   assertUnit(!ship.engine.isActive());
+   bool afterDisable = ship.isThrusting();
+   bool engineAfterDisable = ship.engine.isActive();
+
+   // VERIFY
+   assertUnit(afterEnable);
+   assertUnit(engineAfterEnable);
+   assertUnit(!afterDisable);
+   assertUnit(!engineAfterDisable);
 }
 
 void TestShip::turn()
 {
+   // SETUP
    Ship ship;
    ship.orientation.setRadians(0.0);
 
+   // TEST
    ship.turn(0.1);
-   assertEqualsTolerance(ship.orientation.getRadians(), 0.1, 0.0001);
-
+   double afterRight = ship.orientation.getRadians();
    ship.turn(-0.3);
-   assertEqualsTolerance(ship.orientation.getRadians(), -0.2, 0.0001);
+   double afterLeft = ship.orientation.getRadians();
+
+   // VERIFY
+   assertEqualsTolerance(afterRight, 0.1, 0.0001);
+   assertEqualsTolerance(afterLeft, -0.2, 0.0001);
 }
 
 void TestShip::thrust_method()
 {
+   // SETUP
    Ship ship;
    ship.orientation.setRadians(0.0); // Facing straight up (+Y)
    ship.velocity = Velocity(0.0, 0.0);
    ship.setThrust(true);
 
+   // TEST
    ship.thrust(2.0); // 2.0 m/s^2 * 2.0 s = 4.0 m/s in +Y
 
+   // VERIFY
    assertEqualsTolerance(ship.velocity.getDX(), 0.0, 0.0001);
    assertEqualsTolerance(ship.velocity.getDY(), 4.0, 0.0001);
 }
 
 void TestShip::update_coasting()
 {
-   // Ship coasting (thrust off) under gravity at geostationary orbit
+   // SETUP: Ship coasting (thrust off) under gravity at geostationary orbit
    Ship ship;
    ship.position.setMeters(0.0, 42164000.0);
    ship.velocity = Velocity(0.0, 0.0);
@@ -114,10 +136,12 @@ void TestShip::update_coasting()
 
    const double initialRadius = 42164000.0;
    const double gravity = 3.986004418e14 / (initialRadius * initialRadius);
-
    double time = 2.0;
+
+   // TEST
    ship.update(time);
 
+   // VERIFY
    double expectedY = initialRadius - 0.5 * gravity * (time * time);
    double expectedDY = -gravity * time;
 
@@ -129,7 +153,7 @@ void TestShip::update_coasting()
 
 void TestShip::update_thrusting()
 {
-   // Ship thrusting upward against gravity
+   // SETUP: Ship thrusting upward against gravity
    Ship ship;
    ship.position.setMeters(0.0, 42164000.0);
    ship.velocity = Velocity(0.0, 0.0);
@@ -138,13 +162,13 @@ void TestShip::update_thrusting()
 
    const double initialRadius = 42164000.0;
    const double gravity = 3.986004418e14 / (initialRadius * initialRadius);
-
-   // Thrust is 2.0 upward (+Y), gravity is downward (-Y)
-   double netDDY = 2.0 - gravity;
+   double netDDY = 2.0 - gravity; // Thrust is 2.0 upward (+Y), gravity is downward (-Y)
    double time = 2.0;
 
+   // TEST
    ship.update(time);
 
+   // VERIFY
    double expectedY = initialRadius + 0.5 * netDDY * (time * time);
    double expectedDY = netDDY * time;
 
@@ -156,6 +180,7 @@ void TestShip::update_thrusting()
 
 void TestShip::update_rotation()
 {
+   // SETUP
    Ship ship;
    ship.position.setMeters(0.0, 42164000.0);
    ship.velocity = Velocity(0.0, 0.0);
@@ -163,42 +188,57 @@ void TestShip::update_rotation()
    ship.rotationRate = 0.05;
    ship.setThrust(false);
 
+   // TEST
    ship.update(2.0);
 
+   // VERIFY
    assertEqualsTolerance(ship.orientation.getRadians(), 0.10, 0.0001);
 }
 
 void TestShip::breakApart()
 {
+   // SETUP
    Ship ship;
 
+   // TEST
    std::vector<SpaceObject*> parts = ship.breakApart();
 
+   // VERIFY
    assertUnit(parts.empty());
 }
 
 void TestShip::draw_thrustOff()
 {
+   // SETUP
    Ship ship;
    Position pt;
    ogstreamFake fake(pt);
-
    ship.setThrust(false);
+
+   // TEST
    ship.draw(fake);
 
+   // VERIFY
+   assertUnit(fake.str().find("Ship") != std::string::npos);
+
+   // TEARDOWN
    fake.str("");
-   assertUnit(true);
 }
 
 void TestShip::draw_thrustOn()
 {
+   // SETUP
    Ship ship;
    Position pt;
    ogstreamFake fake(pt);
-
    ship.setThrust(true);
+
+   // TEST
    ship.draw(fake);
 
+   // VERIFY
+   assertUnit(fake.str().find("Ship") != std::string::npos);
+
+   // TEARDOWN
    fake.str("");
-   assertUnit(true);
 }
