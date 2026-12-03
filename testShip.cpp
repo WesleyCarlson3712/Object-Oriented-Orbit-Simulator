@@ -25,7 +25,7 @@ void TestShip::run()
    update_coasting();
    update_thrusting();
    update_rotation();
-   breakApart();
+   onCollision();
    draw_thrustOff();
    draw_thrustOn();
 
@@ -195,16 +195,18 @@ void TestShip::update_rotation()
    assertEqualsTolerance(ship.orientation.getRadians(), 0.10, 0.0001);
 }
 
-void TestShip::breakApart()
+void TestShip::onCollision()
 {
    // SETUP
    Ship ship;
+   std::vector<SpaceObject*> spawned;
 
    // TEST
-   std::vector<SpaceObject*> parts = ship.breakApart();
+   ship.onCollision(spawned);
 
    // VERIFY
-   assertUnit(parts.empty());
+   assertUnit(!ship.isAlive());
+   assertUnit(spawned.empty());
 }
 
 void TestShip::draw_thrustOff()

@@ -26,7 +26,7 @@ public:
                  double rotationRate);
 
    void draw(ogstream& out) override;
-   std::vector<SpaceObject*> breakApart() override;
+   void breakApart(std::vector<SpaceObject*>& spawned) override;
 
    void run();
 
@@ -36,6 +36,7 @@ private:
    void testUpdate_stationaryFall();
    void testMakeDefunct();
    void testBreakApart();
+   void testOnCollision();
    void testDraw();
 
    // Subclass tests

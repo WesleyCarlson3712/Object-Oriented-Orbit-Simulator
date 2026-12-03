@@ -44,7 +44,7 @@ void Sputnik::draw(ogstream& out)
  * Sputnik : BREAK APART
  * Stub for future collision handling.
  *********************************************/
-std::vector<SpaceObject*> Sputnik::breakApart()
+void Sputnik::breakApart(std::vector<SpaceObject*>& spawned)
 {
-   return {};
+   (void)spawned;
 }

@@ -22,15 +22,11 @@ void TestSpaceObject::draw(ogstream&)
 {
 }
 
-std::vector<SpaceObject*> TestSpaceObject::breakApart()
-{
-   return {};
-}
-
 void TestSpaceObject::run()
 {
    construct_default();
    testDestroy();
+   testOnCollision();
    testRotate();
    testUpdateRotation();
    testCollidesWith();
@@ -94,6 +90,20 @@ void TestSpaceObject::testDestroy()
    assertUnit(!object.isAlive());
 }
 
+void TestSpaceObject::testOnCollision()
+{
+   // SETUP
+   TestSpaceObject object;
+   std::vector<SpaceObject*> spawned;
+
+   // TEST
+   object.onCollision(spawned);
+
+   // VERIFY
+   assertUnit(!object.isAlive());
+   assertUnit(spawned.empty());
+}
+
 void TestSpaceObject::testRotate()
 {
    // SETUP
@@ -122,21 +132,28 @@ void TestSpaceObject::testUpdateRotation()
 void TestSpaceObject::testCollidesWith()
 {
    // SETUP
+   Position zoomHelper;
+   double originalZoom = zoomHelper.getZoom();
+   zoomHelper.setZoom(1000.0);
+
    TestSpaceObject first;
    TestSpaceObject second;
    first.position.setMeters(0.0, 0.0);
-   second.position.setMeters(7.0, 0.0);
-   first.radius = 5.0;
-   second.radius = 3.0;
+   second.position.setMeters(7000.0, 0.0); // 7 pixels apart
+   first.radius = 5.0;                     // 5 pixels
+   second.radius = 3.0;                    // 3 pixels (sum = 8 pixels = 8000 m)
 
    // TEST
    bool overlaps = first.collidesWith(second);
-   second.position.setMeters(9.0, 0.0);
+   second.position.setMeters(9000.0, 0.0); // 9 pixels apart
    bool separated = first.collidesWith(second);
 
    // VERIFY
    assertUnit(overlaps);
    assertUnit(!separated);
+
+   // TEARDOWN
+   zoomHelper.setZoom(originalZoom);
 }
 
 /*********************************************************

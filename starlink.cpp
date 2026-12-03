@@ -44,7 +44,7 @@ void Starlink::draw(ogstream& out)
  * Starlink : BREAK APART
  * Stub for future collision handling.
  *********************************************/
-std::vector<SpaceObject*> Starlink::breakApart()
+void Starlink::breakApart(std::vector<SpaceObject*>& spawned)
 {
-   return {};
+   (void)spawned;
 }

@@ -34,7 +34,9 @@ public:
 
    void update(double time) override;
    void draw(ogstream& out) override = 0;
-   std::vector<SpaceObject*> breakApart() override = 0;
+   void onCollision(std::vector<SpaceObject*>& spawned) override;
+
+   virtual void breakApart(std::vector<SpaceObject*>& spawned) = 0;
 
    void makeDefunct();
    bool isDefunct() const;

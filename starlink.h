@@ -25,5 +25,5 @@ public:
       double rotationRate = 0.0);
 
    void draw(ogstream& out) override;
-   std::vector<SpaceObject*> breakApart() override;
+   void breakApart(std::vector<SpaceObject*>& spawned) override;
 };

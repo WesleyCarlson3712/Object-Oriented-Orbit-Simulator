@@ -44,7 +44,7 @@ void Hubble::draw(ogstream& out)
  * Hubble : BREAK APART
  * Stub for future collision handling.
  *********************************************/
-std::vector<SpaceObject*> Hubble::breakApart()
+void Hubble::breakApart(std::vector<SpaceObject*>& spawned)
 {
-   return {};
+   (void)spawned;
 }

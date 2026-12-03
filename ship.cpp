@@ -120,12 +120,3 @@ void Ship::draw(ogstream& out)
 {
    out.drawShip(position, orientation.getRadians(), engine.isActive());
 }
-
-/*********************************************
- * Ship : BREAK APART
- * Stub for future collision handling.
- *********************************************/
-std::vector<SpaceObject*> Ship::breakApart()
-{
-   return {};
-}

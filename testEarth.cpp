@@ -25,8 +25,9 @@ void TestEarth::construct_default()
    Earth earth;
 
    // VERIFY
-   assertEquals(earth.position.getMetersX(), 0.0);
-   assertEquals(earth.position.getMetersY(), 0.0);
+   assertEquals(earth.getPosition().getMetersX(), 0.0);
+   assertEquals(earth.getPosition().getMetersY(), 0.0);
+   assertEquals(earth.getRadius(), Earth::EARTH_RADIUS);
    assertEquals(earth.orientation.getRadians(), 0.0);
    assertEquals(
       earth.rotationRate,

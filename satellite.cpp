@@ -54,6 +54,17 @@ void Satellite::update(double time)
 }
 
 /*********************************************
+ * Satellite : ON COLLISION
+ * Mark the satellite dead and break it apart into
+ * its constituent parts and/or fragments.
+ *********************************************/
+void Satellite::onCollision(std::vector<SpaceObject*>& spawned)
+{
+   destroy();
+   breakApart(spawned);
+}
+
+/*********************************************
  * Satellite : MAKE DEFUNCT
  * Mark the satellite as no longer operational.
  *********************************************/

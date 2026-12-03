@@ -37,9 +37,9 @@ void TestSatellite::draw(ogstream& out)
    out.drawGPS(position, orientation.getRadians());
 }
 
-std::vector<SpaceObject*> TestSatellite::breakApart()
+void TestSatellite::breakApart(std::vector<SpaceObject*>& spawned)
 {
-   return {};
+   (void)spawned;
 }
 
 void TestSatellite::run()
@@ -49,6 +49,7 @@ void TestSatellite::run()
    testUpdate_stationaryFall();
    testMakeDefunct();
    testBreakApart();
+   testOnCollision();
    testDraw();
 
    // Polymorphic satellite subtype tests
@@ -161,12 +162,31 @@ void TestSatellite::testBreakApart()
       Velocity(-3100.0, 0.0),
       Angle(-Angle::PI / 2.0),
       0.0);
+   std::vector<SpaceObject*> parts;
 
    // TEST
-   std::vector<SpaceObject*> parts = satellite.breakApart();
+   satellite.breakApart(parts);
 
    // VERIFY
    assertUnit(parts.empty());
+}
+
+void TestSatellite::testOnCollision()
+{
+   // SETUP
+   TestSatellite satellite(
+      Position(0.0, 42164000.0),
+      Velocity(-3100.0, 0.0),
+      Angle(-Angle::PI / 2.0),
+      0.0);
+   std::vector<SpaceObject*> spawned;
+
+   // TEST
+   satellite.onCollision(spawned);
+
+   // VERIFY
+   assertUnit(!satellite.isAlive());
+   assertUnit(spawned.empty());
 }
 
 void TestSatellite::testDraw()
@@ -199,10 +219,11 @@ void TestSatellite::testSputnik()
    Sputnik sputnik;
    Position pt;
    ogstreamFake fake(pt);
+   std::vector<SpaceObject*> parts;
 
    // TEST
    sputnik.draw(fake);
-   std::vector<SpaceObject*> parts = sputnik.breakApart();
+   sputnik.breakApart(parts);
 
    // VERIFY
    assertUnit(sputnik.isAlive());
@@ -223,18 +244,23 @@ void TestSatellite::testGPS()
    GPS gps;
    Position pt;
    ogstreamFake fake(pt);
+   std::vector<SpaceObject*> parts;
+   double initialOrientation = gps.getOrientation().getRadians();
 
    // TEST
    gps.draw(fake);
-   std::vector<SpaceObject*> parts = gps.breakApart();
-   gps.update(1.0);
+   gps.breakApart(parts);
+   gps.update(48.0);
 
    // VERIFY
    assertUnit(gps.isAlive());
    assertEquals(gps.getRadius(), 12.0);
    assertUnit(fake.str().find("GPS") != std::string::npos);
    assertUnit(parts.empty());
-   assertEqualsTolerance(gps.getOrientation().getRadians(), Angle::PI / 2.0, 0.01);
+   assertEqualsTolerance(
+      gps.getOrientation().getRadians(),
+      initialOrientation + GPS::GPS_ROTATION_RATE * 48.0,
+      0.0001);
 
    // TEARDOWN
    fake.str("");
@@ -249,10 +275,11 @@ void TestSatellite::testHubble()
    Hubble hubble;
    Position pt;
    ogstreamFake fake(pt);
+   std::vector<SpaceObject*> parts;
 
    // TEST
    hubble.draw(fake);
-   std::vector<SpaceObject*> parts = hubble.breakApart();
+   hubble.breakApart(parts);
 
    // VERIFY
    assertUnit(hubble.isAlive());
@@ -273,10 +300,11 @@ void TestSatellite::testCrewDragon()
    CrewDragon dragon;
    Position pt;
    ogstreamFake fake(pt);
+   std::vector<SpaceObject*> parts;
 
    // TEST
    dragon.draw(fake);
-   std::vector<SpaceObject*> parts = dragon.breakApart();
+   dragon.breakApart(parts);
 
    // VERIFY
    assertUnit(dragon.isAlive());
@@ -297,10 +325,11 @@ void TestSatellite::testStarlink()
    Starlink starlink;
    Position pt;
    ogstreamFake fake(pt);
+   std::vector<SpaceObject*> parts;
 
    // TEST
    starlink.draw(fake);
-   std::vector<SpaceObject*> parts = starlink.breakApart();
+   starlink.breakApart(parts);
 
    // VERIFY
    assertUnit(starlink.isAlive());

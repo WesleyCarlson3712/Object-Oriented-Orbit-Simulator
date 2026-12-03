@@ -33,11 +33,13 @@ SpaceObject::SpaceObject() :
 
 /*********************************************
  * SpaceObject : COLLIDES WITH
- * Determine whether two objects overlap based on their radii.
+ * Determine whether two objects overlap based on their
+ * pixel radii converted to simulation meters.
  *********************************************/
-bool SpaceObject::collidesWith(SpaceObject& other) const
+bool SpaceObject::collidesWith(const SpaceObject& other) const
 {
-   return computeDistance(position, other.position) <= radius + other.radius;
+   double collisionDistance = (radius + other.radius) * position.getZoom();
+   return computeDistance(position, other.position) <= collisionDistance;
 }
 
 /*********************************************

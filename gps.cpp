@@ -9,17 +9,16 @@
 
 #include "gps.h"
 #include "uiDraw.h"
-#include <cmath>
 
- /*********************************************
-  * GPS : DEFAULT CONSTRUCTOR
-  * Defaults to standard geostationary orbit.
-  *********************************************/
+/*********************************************
+ * GPS : DEFAULT CONSTRUCTOR
+ * Defaults to standard GPS orbit facing Earth.
+ *********************************************/
 GPS::GPS() :
-   Satellite(Position(0.0, 42164000.0),
-      Velocity(-3100.0, 0.0),
-      Angle(-Angle::PI / 2.0),
-      -0.000072)
+   Satellite(Position(0.0, 26560000.0),
+      Velocity(-3880.0, 0.0),
+      Angle(Angle::PI / 2.0),
+      GPS_ROTATION_RATE)
 {
    radius = 12.0;
 }
@@ -34,20 +33,6 @@ GPS::GPS(const Position& position,
    Satellite(position, velocity, orientation, rotationRate)
 {
    radius = 12.0;
-   if (!defunct && (position.getMetersX() != 0.0 || position.getMetersY() != 0.0))
-      this->orientation.setRadians(std::atan2(position.getMetersY(), -position.getMetersX()));
-}
-
-/*********************************************
- * GPS : UPDATE
- * Advance GPS through physics and maintain
- * Earth-facing orientation unless defunct.
- *********************************************/
-void GPS::update(double time)
-{
-   Satellite::update(time);
-   if (!isDefunct())
-      orientation.setRadians(std::atan2(position.getMetersY(), -position.getMetersX()));
 }
 
 /*********************************************
@@ -61,9 +46,9 @@ void GPS::draw(ogstream& out)
 
 /*********************************************
  * GPS : BREAK APART
- * Stub for future collision handling.
+ * Stub for future part and fragment generation.
  *********************************************/
-std::vector<SpaceObject*> GPS::breakApart()
+void GPS::breakApart(std::vector<SpaceObject*>& spawned)
 {
-   return {};
+   (void)spawned;
 }

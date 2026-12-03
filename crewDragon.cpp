@@ -44,7 +44,7 @@ void CrewDragon::draw(ogstream& out)
  * CrewDragon : BREAK APART
  * Stub for future collision handling.
  *********************************************/
-std::vector<SpaceObject*> CrewDragon::breakApart()
+void CrewDragon::breakApart(std::vector<SpaceObject*>& spawned)
 {
-   return {};
+   (void)spawned;
 }

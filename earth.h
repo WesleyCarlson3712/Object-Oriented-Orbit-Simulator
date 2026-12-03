@@ -24,11 +24,19 @@ class Earth
    friend TestEarth;
 
 public:
+   static constexpr double EARTH_RADIUS = 6378000.0;
+
    /*********************************************
     * CONSTRUCTOR
     * Initialize Earth at the origin with its normal rotation rate.
     *********************************************/
    Earth();
+
+   /*********************************************
+    * GETTERS
+    *********************************************/
+   const Position& getPosition() const { return position; }
+   double getRadius() const            { return EARTH_RADIUS; }
 
    /*********************************************
     * UPDATE

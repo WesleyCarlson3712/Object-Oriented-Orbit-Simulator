@@ -18,13 +18,16 @@
 class GPS : public Satellite
 {
 public:
+   // Exact angular velocity for GPS orbit to continuously face Earth (rad/sec)
+   static constexpr double GPS_ROTATION_RATE =
+      -(3.14159 * 2.0 / 30.3) * ((48.0 * 60.0) / (24.0 * 60.0 * 60.0)) / 48.0;
+
    GPS();
    GPS(const Position& position,
       const Velocity& velocity,
       const Angle& orientation = Angle(),
-      double rotationRate = 0.0);
+      double rotationRate = GPS_ROTATION_RATE);
 
-   void update(double time) override;
    void draw(ogstream& out) override;
-   std::vector<SpaceObject*> breakApart() override;
+   void breakApart(std::vector<SpaceObject*>& spawned) override;
 };

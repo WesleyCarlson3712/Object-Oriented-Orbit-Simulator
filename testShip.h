@@ -1,4 +1,3 @@
-#pragma once
 /***********************************************************************
  * Header File:
  *    Test Ship : Test the Ship class
@@ -13,10 +12,10 @@
 #include "ship.h"
 #include "unitTest.h"
 
- /*********************************************
-  * TestShip
-  * Unit tests for the Ship class.
-  *********************************************/
+/*********************************************
+ * TestShip
+ * Unit tests for the Ship class.
+ *********************************************/
 class TestShip : public UnitTest
 {
 public:
@@ -31,7 +30,7 @@ private:
    void update_coasting();
    void update_thrusting();
    void update_rotation();
-   void breakApart();
+   void onCollision();
    void draw_thrustOff();
    void draw_thrustOn();
 };
