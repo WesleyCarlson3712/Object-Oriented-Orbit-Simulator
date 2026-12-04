@@ -283,7 +283,10 @@ void TestSatellite::testGPS()
    assertUnit(gps.isAlive());
    assertEquals(gps.getRadius(), 12.0);
    assertUnit(fake.str().find("GPS") != std::string::npos);
-   assertUnit(parts.empty());
+   assertEquals(static_cast<int>(parts.size()), 3);
+   assertEquals(parts[0]->getRadius(), 7.0);
+   assertEquals(parts[1]->getRadius(), 8.0);
+   assertEquals(parts[2]->getRadius(), 8.0);
    assertEqualsTolerance(
       gps.getOrientation().getRadians(),
       initialOrientation + GPS::GPS_ROTATION_RATE * 48.0,
@@ -291,6 +294,8 @@ void TestSatellite::testGPS()
 
    // TEARDOWN
    fake.str("");
+   for (SpaceObject* pPart : parts)
+      delete pPart;
 }
 
 /*********************************************************
@@ -312,10 +317,16 @@ void TestSatellite::testHubble()
    assertUnit(hubble.isAlive());
    assertEquals(hubble.getRadius(), 10.0);
    assertUnit(fake.str().find("Hubble") != std::string::npos);
-   assertUnit(parts.empty());
+   assertEquals(static_cast<int>(parts.size()), 4);
+   assertEquals(parts[0]->getRadius(), 10.0);
+   assertEquals(parts[1]->getRadius(), 7.0);
+   assertEquals(parts[2]->getRadius(), 8.0);
+   assertEquals(parts[3]->getRadius(), 8.0);
 
    // TEARDOWN
    fake.str("");
+   for (SpaceObject* pPart : parts)
+      delete pPart;
 }
 
 /*********************************************************
@@ -337,10 +348,15 @@ void TestSatellite::testCrewDragon()
    assertUnit(dragon.isAlive());
    assertEquals(dragon.getRadius(), 7.0);
    assertUnit(fake.str().find("CrewDragon") != std::string::npos);
-   assertUnit(parts.empty());
+   assertEquals(static_cast<int>(parts.size()), 3);
+   assertEquals(parts[0]->getRadius(), 6.0);
+   assertEquals(parts[1]->getRadius(), 6.0);
+   assertEquals(parts[2]->getRadius(), 6.0);
 
    // TEARDOWN
    fake.str("");
+   for (SpaceObject* pPart : parts)
+      delete pPart;
 }
 
 /*********************************************************
@@ -362,8 +378,12 @@ void TestSatellite::testStarlink()
    assertUnit(starlink.isAlive());
    assertEquals(starlink.getRadius(), 6.0);
    assertUnit(fake.str().find("Starlink") != std::string::npos);
-   assertUnit(parts.empty());
+   assertEquals(static_cast<int>(parts.size()), 2);
+   assertEquals(parts[0]->getRadius(), 2.0);
+   assertEquals(parts[1]->getRadius(), 4.0);
 
    // TEARDOWN
    fake.str("");
+   for (SpaceObject* pPart : parts)
+      delete pPart;
 }

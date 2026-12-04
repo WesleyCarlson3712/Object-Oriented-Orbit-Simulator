@@ -84,9 +84,13 @@ void CrewDragon::draw(ogstream& out)
 
 /*********************************************
  * CrewDragon : BREAK APART
- * Stub for future collision handling.
+ * Break into center, left array, right array (and 2 fragments
+ * once Fragment is merged).
  *********************************************/
 void CrewDragon::breakApart(std::vector<SpaceObject*>& spawned)
 {
-   (void)spawned;
+   spawned.push_back(new CrewDragonCenter(*this, Angle(0.0)));
+   spawned.push_back(new CrewDragonLeft(*this, Angle(2.0 * Angle::PI / 3.0)));
+   spawned.push_back(new CrewDragonRight(*this, Angle(4.0 * Angle::PI / 3.0)));
+   // TODO: Spawn 2 Fragments once Fragment PR is merged (e.g., at PI/3 and 5*PI/3)
 }

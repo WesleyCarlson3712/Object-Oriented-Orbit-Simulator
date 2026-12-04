@@ -98,9 +98,12 @@ void Hubble::draw(ogstream& out)
 
 /*********************************************
  * Hubble : BREAK APART
- * Stub for future collision handling.
+ * Break into telescope, computer, left array, and right array.
  *********************************************/
 void Hubble::breakApart(std::vector<SpaceObject*>& spawned)
 {
-   (void)spawned;
+   spawned.push_back(new HubbleTelescope(*this, Angle(Angle::PI / 2.0)));
+   spawned.push_back(new HubbleComputer(*this, Angle(3.0 * Angle::PI / 2.0)));
+   spawned.push_back(new HubbleLeft(*this, Angle(0.0)));
+   spawned.push_back(new HubbleRight(*this, Angle(Angle::PI)));
 }
