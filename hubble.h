@@ -10,11 +10,56 @@
 #pragma once
 
 #include "satellite.h"
+#include "satellitePart.h"
 
- /*********************************************
-  * Hubble
-  * Child class of Satellite representing Hubble.
-  *********************************************/
+/*********************************************
+ * HubbleTelescope
+ * Detached main telescope tube of a broken Hubble.
+ *********************************************/
+class HubbleTelescope : public SatellitePart
+{
+public:
+   HubbleTelescope(const SpaceObject& parent, const Angle& kickDirection);
+   void draw(ogstream& out) override;
+};
+
+/*********************************************
+ * HubbleComputer
+ * Detached computer module of a broken Hubble.
+ *********************************************/
+class HubbleComputer : public SatellitePart
+{
+public:
+   HubbleComputer(const SpaceObject& parent, const Angle& kickDirection);
+   void draw(ogstream& out) override;
+};
+
+/*********************************************
+ * HubbleLeft
+ * Detached left solar array of a broken Hubble.
+ *********************************************/
+class HubbleLeft : public SatellitePart
+{
+public:
+   HubbleLeft(const SpaceObject& parent, const Angle& kickDirection);
+   void draw(ogstream& out) override;
+};
+
+/*********************************************
+ * HubbleRight
+ * Detached right solar array of a broken Hubble.
+ *********************************************/
+class HubbleRight : public SatellitePart
+{
+public:
+   HubbleRight(const SpaceObject& parent, const Angle& kickDirection);
+   void draw(ogstream& out) override;
+};
+
+/*********************************************
+ * Hubble
+ * Child class of Satellite representing Hubble.
+ *********************************************/
 class Hubble : public Satellite
 {
 public:

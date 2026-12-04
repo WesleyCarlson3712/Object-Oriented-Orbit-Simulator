@@ -10,11 +10,34 @@
 #pragma once
 
 #include "satellite.h"
+#include "satellitePart.h"
 
- /*********************************************
-  * Starlink
-  * Child class of Satellite representing Starlink.
-  *********************************************/
+/*********************************************
+ * StarlinkBody
+ * Detached body of a broken Starlink satellite.
+ *********************************************/
+class StarlinkBody : public SatellitePart
+{
+public:
+   StarlinkBody(const SpaceObject& parent, const Angle& kickDirection);
+   void draw(ogstream& out) override;
+};
+
+/*********************************************
+ * StarlinkArray
+ * Detached solar array of a broken Starlink satellite.
+ *********************************************/
+class StarlinkArray : public SatellitePart
+{
+public:
+   StarlinkArray(const SpaceObject& parent, const Angle& kickDirection);
+   void draw(ogstream& out) override;
+};
+
+/*********************************************
+ * Starlink
+ * Child class of Satellite representing Starlink.
+ *********************************************/
 class Starlink : public Satellite
 {
 public:

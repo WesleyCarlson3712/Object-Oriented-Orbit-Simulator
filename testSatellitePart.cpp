@@ -9,6 +9,10 @@
 
 #include "testSatellitePart.h"
 #include "uiDraw.h"
+#include "gps.h"
+#include "hubble.h"
+#include "crewDragon.h"
+#include "starlink.h"
 #include <cmath>
 
 TestSatellitePart::TestSatellitePart() :
@@ -50,6 +54,12 @@ void TestSatellitePart::run()
    testDestroy();
    testOnCollision();
    testDraw();
+
+   // Concrete part subclass tests
+   testGPSParts();
+   testHubbleParts();
+   testCrewDragonParts();
+   testStarlinkParts();
 
    report("SatellitePart");
 }
@@ -190,6 +200,130 @@ void TestSatellitePart::testDraw()
 
    // VERIFY
    assertUnit(fake.str().find("GPSCenter") != std::string::npos);
+
+   // TEARDOWN
+   fake.str("");
+}
+
+void TestSatellitePart::testGPSParts()
+{
+   // SETUP
+   TestSatellitePart parent;
+   parent.position.setMeters(0.0, 26560000.0);
+   Position pt;
+   ogstreamFake fake(pt);
+
+   // TEST
+   GPSCenter center(parent, Angle(0.0));
+   GPSLeft left(parent, Angle(Angle::PI / 2.0));
+   GPSRight right(parent, Angle(-Angle::PI / 2.0));
+   center.draw(fake);
+   left.draw(fake);
+   right.draw(fake);
+
+   // VERIFY
+   assertEquals(center.getRadius(), 7.0);
+   assertEquals(center.getFragmentCount(), 3);
+   assertEquals(left.getRadius(), 8.0);
+   assertEquals(left.getFragmentCount(), 3);
+   assertEquals(right.getRadius(), 8.0);
+   assertEquals(right.getFragmentCount(), 3);
+   assertUnit(fake.str().find("GPSCenter") != std::string::npos);
+   assertUnit(fake.str().find("GPSLeft") != std::string::npos);
+   assertUnit(fake.str().find("GPSRight") != std::string::npos);
+
+   // TEARDOWN
+   fake.str("");
+}
+
+void TestSatellitePart::testHubbleParts()
+{
+   // SETUP
+   TestSatellitePart parent;
+   parent.position.setMeters(0.0, -42164000.0);
+   Position pt;
+   ogstreamFake fake(pt);
+
+   // TEST
+   HubbleTelescope telescope(parent, Angle(0.0));
+   HubbleComputer computer(parent, Angle(Angle::PI));
+   HubbleLeft left(parent, Angle(Angle::PI / 2.0));
+   HubbleRight right(parent, Angle(-Angle::PI / 2.0));
+   telescope.draw(fake);
+   computer.draw(fake);
+   left.draw(fake);
+   right.draw(fake);
+
+   // VERIFY
+   assertEquals(telescope.getRadius(), 10.0);
+   assertEquals(telescope.getFragmentCount(), 3);
+   assertEquals(computer.getRadius(), 7.0);
+   assertEquals(computer.getFragmentCount(), 2);
+   assertEquals(left.getRadius(), 8.0);
+   assertEquals(left.getFragmentCount(), 2);
+   assertEquals(right.getRadius(), 8.0);
+   assertEquals(right.getFragmentCount(), 2);
+   assertUnit(fake.str().find("HubbleTelescope") != std::string::npos);
+   assertUnit(fake.str().find("HubbleComputer") != std::string::npos);
+   assertUnit(fake.str().find("HubbleLeft") != std::string::npos);
+   assertUnit(fake.str().find("HubbleRight") != std::string::npos);
+
+   // TEARDOWN
+   fake.str("");
+}
+
+void TestSatellitePart::testCrewDragonParts()
+{
+   // SETUP
+   TestSatellitePart parent;
+   parent.position.setMeters(0.0, 8000000.0);
+   Position pt;
+   ogstreamFake fake(pt);
+
+   // TEST
+   CrewDragonCenter center(parent, Angle(0.0));
+   CrewDragonLeft left(parent, Angle(Angle::PI / 2.0));
+   CrewDragonRight right(parent, Angle(-Angle::PI / 2.0));
+   center.draw(fake);
+   left.draw(fake);
+   right.draw(fake);
+
+   // VERIFY
+   assertEquals(center.getRadius(), 6.0);
+   assertEquals(center.getFragmentCount(), 4);
+   assertEquals(left.getRadius(), 6.0);
+   assertEquals(left.getFragmentCount(), 2);
+   assertEquals(right.getRadius(), 6.0);
+   assertEquals(right.getFragmentCount(), 2);
+   assertUnit(fake.str().find("CrewDragonCenter") != std::string::npos);
+   assertUnit(fake.str().find("CrewDragonLeft") != std::string::npos);
+   assertUnit(fake.str().find("CrewDragonRight") != std::string::npos);
+
+   // TEARDOWN
+   fake.str("");
+}
+
+void TestSatellitePart::testStarlinkParts()
+{
+   // SETUP
+   TestSatellitePart parent;
+   parent.position.setMeters(0.0, -13020000.0);
+   Position pt;
+   ogstreamFake fake(pt);
+
+   // TEST
+   StarlinkBody body(parent, Angle(0.0));
+   StarlinkArray array(parent, Angle(Angle::PI));
+   body.draw(fake);
+   array.draw(fake);
+
+   // VERIFY
+   assertEquals(body.getRadius(), 2.0);
+   assertEquals(body.getFragmentCount(), 3);
+   assertEquals(array.getRadius(), 4.0);
+   assertEquals(array.getFragmentCount(), 3);
+   assertUnit(fake.str().find("StarlinkBody") != std::string::npos);
+   assertUnit(fake.str().find("StarlinkArray") != std::string::npos);
 
    // TEARDOWN
    fake.str("");

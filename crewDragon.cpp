@@ -10,8 +10,50 @@
 #include "crewDragon.h"
 #include "uiDraw.h"
 
- /*********************************************
-  * CrewDragon : DEFAULT CONSTRUCTOR
+/*********************************************
+ * CrewDragonCenter : CONSTRUCTOR & DRAW
+ * Radius: 6 px, breaks into 4 fragments.
+ *********************************************/
+CrewDragonCenter::CrewDragonCenter(const SpaceObject& parent, const Angle& kickDirection) :
+   SatellitePart(parent, kickDirection, 6.0, 4)
+{
+}
+
+void CrewDragonCenter::draw(ogstream& out)
+{
+   out.drawCrewDragonCenter(position, orientation.getRadians());
+}
+
+/*********************************************
+ * CrewDragonLeft : CONSTRUCTOR & DRAW
+ * Radius: 6 px, breaks into 2 fragments.
+ *********************************************/
+CrewDragonLeft::CrewDragonLeft(const SpaceObject& parent, const Angle& kickDirection) :
+   SatellitePart(parent, kickDirection, 6.0, 2)
+{
+}
+
+void CrewDragonLeft::draw(ogstream& out)
+{
+   out.drawCrewDragonLeft(position, orientation.getRadians());
+}
+
+/*********************************************
+ * CrewDragonRight : CONSTRUCTOR & DRAW
+ * Radius: 6 px, breaks into 2 fragments.
+ *********************************************/
+CrewDragonRight::CrewDragonRight(const SpaceObject& parent, const Angle& kickDirection) :
+   SatellitePart(parent, kickDirection, 6.0, 2)
+{
+}
+
+void CrewDragonRight::draw(ogstream& out)
+{
+   out.drawCrewDragonRight(position, orientation.getRadians());
+}
+
+/*********************************************
+ * CrewDragon : DEFAULT CONSTRUCTOR
   *********************************************/
 CrewDragon::CrewDragon() :
    Satellite()

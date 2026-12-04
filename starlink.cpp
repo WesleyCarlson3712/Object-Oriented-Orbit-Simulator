@@ -10,8 +10,36 @@
 #include "starlink.h"
 #include "uiDraw.h"
 
- /*********************************************
-  * Starlink : DEFAULT CONSTRUCTOR
+/*********************************************
+ * StarlinkBody : CONSTRUCTOR & DRAW
+ * Radius: 2 px, breaks into 3 fragments.
+ *********************************************/
+StarlinkBody::StarlinkBody(const SpaceObject& parent, const Angle& kickDirection) :
+   SatellitePart(parent, kickDirection, 2.0, 3)
+{
+}
+
+void StarlinkBody::draw(ogstream& out)
+{
+   out.drawStarlinkBody(position, orientation.getRadians());
+}
+
+/*********************************************
+ * StarlinkArray : CONSTRUCTOR & DRAW
+ * Radius: 4 px, breaks into 3 fragments.
+ *********************************************/
+StarlinkArray::StarlinkArray(const SpaceObject& parent, const Angle& kickDirection) :
+   SatellitePart(parent, kickDirection, 4.0, 3)
+{
+}
+
+void StarlinkArray::draw(ogstream& out)
+{
+   out.drawStarlinkArray(position, orientation.getRadians());
+}
+
+/*********************************************
+ * Starlink : DEFAULT CONSTRUCTOR
   *********************************************/
 Starlink::Starlink() :
    Satellite()

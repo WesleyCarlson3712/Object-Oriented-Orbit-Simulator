@@ -10,11 +10,45 @@
 #pragma once
 
 #include "satellite.h"
+#include "satellitePart.h"
 
- /*********************************************
-  * CrewDragon
-  * Child class of Satellite representing Crew Dragon.
-  *********************************************/
+/*********************************************
+ * CrewDragonCenter
+ * Detached center capsule of a broken Crew Dragon.
+ *********************************************/
+class CrewDragonCenter : public SatellitePart
+{
+public:
+   CrewDragonCenter(const SpaceObject& parent, const Angle& kickDirection);
+   void draw(ogstream& out) override;
+};
+
+/*********************************************
+ * CrewDragonLeft
+ * Detached left solar array of a broken Crew Dragon.
+ *********************************************/
+class CrewDragonLeft : public SatellitePart
+{
+public:
+   CrewDragonLeft(const SpaceObject& parent, const Angle& kickDirection);
+   void draw(ogstream& out) override;
+};
+
+/*********************************************
+ * CrewDragonRight
+ * Detached right solar array of a broken Crew Dragon.
+ *********************************************/
+class CrewDragonRight : public SatellitePart
+{
+public:
+   CrewDragonRight(const SpaceObject& parent, const Angle& kickDirection);
+   void draw(ogstream& out) override;
+};
+
+/*********************************************
+ * CrewDragon
+ * Child class of Satellite representing Crew Dragon.
+ *********************************************/
 class CrewDragon : public Satellite
 {
 public:

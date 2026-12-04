@@ -45,4 +45,10 @@ private:
    void testDestroy();
    void testOnCollision();
    void testDraw();
+
+   // Concrete part subclass tests
+   void testGPSParts();
+   void testHubbleParts();
+   void testCrewDragonParts();
+   void testStarlinkParts();
 };
