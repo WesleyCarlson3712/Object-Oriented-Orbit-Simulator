@@ -146,6 +146,7 @@
     <ClCompile Include="gps.cpp" />
     <ClCompile Include="hubble.cpp" />
     <ClCompile Include="satellite.cpp" />
+    <ClCompile Include="satellitePart.cpp" />
     <ClCompile Include="ship.cpp" />
     <ClCompile Include="star.cpp" />
     <ClCompile Include="spaceObject.cpp" />
@@ -159,6 +160,7 @@
     <ClCompile Include="testEarth.cpp" />
     <ClCompile Include="testPosition.cpp" />
     <ClCompile Include="testSatellite.cpp" />
+    <ClCompile Include="testSatellitePart.cpp" />
     <ClCompile Include="testShip.cpp" />
     <ClCompile Include="testSimulation.cpp" />
     <ClCompile Include="testSpaceObject.cpp" />
@@ -179,6 +181,7 @@
     <ClInclude Include="hubble.h" />
     <ClInclude Include="position.h" />
     <ClInclude Include="satellite.h" />
+    <ClInclude Include="satellitePart.h" />
     <ClInclude Include="ship.h" />
     <ClInclude Include="simulation.h" />
     <ClInclude Include="spaceObject.h" />
@@ -189,6 +192,7 @@
     <ClInclude Include="testAcceleration.h" />
     <ClInclude Include="testEarth.h" />
     <ClInclude Include="testSatellite.h" />
+    <ClInclude Include="testSatellitePart.h" />
     <ClInclude Include="testShip.h" />
     <ClInclude Include="testSimulation.h" />
     <ClInclude Include="testSpaceObject.h" />

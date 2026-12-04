@@ -1,0 +1,196 @@
+/***********************************************************************
+ * Source File:
+ *    Test SatellitePart : Test the SatellitePart base class
+ * Author:
+ *    Wesley Carlson
+ * Summary:
+ *    All unit tests for SatellitePart, acting as a test double.
+ ************************************************************************/
+
+#include "testSatellitePart.h"
+#include "uiDraw.h"
+#include <cmath>
+
+TestSatellitePart::TestSatellitePart() :
+   SatellitePart()
+{
+}
+
+TestSatellitePart::TestSatellitePart(const SpaceObject& parent,
+   const Angle& kickDirection,
+   double radius,
+   int fragmentCount) :
+   SatellitePart(parent, kickDirection, radius, fragmentCount)
+{
+}
+
+TestSatellitePart::TestSatellitePart(const Position& parentPosition,
+   const Velocity& parentVelocity,
+   const Angle& kickDirection,
+   double kickSpeed,
+   double radius,
+   int fragmentCount,
+   double spinRate) :
+   SatellitePart(parentPosition, parentVelocity, kickDirection,
+      kickSpeed, radius, fragmentCount, spinRate)
+{
+}
+
+void TestSatellitePart::draw(ogstream& out)
+{
+   out.drawGPSCenter(position, orientation.getRadians());
+}
+
+void TestSatellitePart::run()
+{
+   testConstruct_default();
+   testConstruct_fromParent();
+   testConstruct_deterministic();
+   testUpdate_gravityAndNonExpiring();
+   testDestroy();
+   testOnCollision();
+   testDraw();
+
+   report("SatellitePart");
+}
+
+void TestSatellitePart::testConstruct_default()
+{
+   // SETUP
+
+   // TEST
+   TestSatellitePart part;
+
+   // VERIFY
+   assertUnit(part.isAlive());
+   assertEquals(part.getRadius(), 0.0);
+   assertEquals(part.getFragmentCount(), 0);
+}
+
+void TestSatellitePart::testConstruct_fromParent()
+{
+   // SETUP
+   Position zoomHelper;
+   double originalZoom = zoomHelper.getZoom();
+   zoomHelper.setZoom(1000.0);
+
+   TestSatellitePart parent;
+   parent.position.setMeters(0.0, 26560000.0);
+   parent.velocity = Velocity(-3880.0, 0.0);
+   Angle kickDir(Angle::PI / 2.0); // Facing +X
+
+   // TEST
+   TestSatellitePart part(parent, kickDir, 8.0, 3);
+
+   // VERIFY
+   assertUnit(part.isAlive());
+   assertEquals(part.getRadius(), 8.0);
+   assertEquals(part.getFragmentCount(), 3);
+   // 4 pixels along +X at 1000 m/px = +4000 m
+   assertEqualsTolerance(part.getPosition().getMetersX(), 4000.0, 0.01);
+   assertEqualsTolerance(part.getPosition().getMetersY(), 26560000.0, 0.01);
+   // Kick speed in [5000, 9000] added to parent dx = -3880
+   double addedDX = part.getVelocity().getDX() - (-3880.0);
+   assertUnit(addedDX >= SatellitePart::MIN_KICK_SPEED &&
+      addedDX <= SatellitePart::MAX_KICK_SPEED);
+   assertEqualsTolerance(part.getVelocity().getDY(), 0.0, 0.01);
+
+   // TEARDOWN
+   zoomHelper.setZoom(originalZoom);
+}
+
+void TestSatellitePart::testConstruct_deterministic()
+{
+   // SETUP
+   Position zoomHelper;
+   double originalZoom = zoomHelper.getZoom();
+   zoomHelper.setZoom(1000.0);
+
+   Position parentPos(1000000.0, 20000000.0);
+   Velocity parentVel(100.0, -200.0);
+   Angle kickDir(0.0); // Straight up (+Y)
+
+   // TEST
+   TestSatellitePart part(parentPos, parentVel, kickDir, 6000.0, 7.0, 4, 0.01);
+
+   // VERIFY
+   assertEquals(part.getRadius(), 7.0);
+   assertEquals(part.getFragmentCount(), 4);
+   assertEqualsTolerance(part.getPosition().getMetersX(), 1000000.0, 0.01);
+   assertEqualsTolerance(part.getPosition().getMetersY(), 20004000.0, 0.01);
+   assertEqualsTolerance(part.getVelocity().getDX(), 100.0, 0.01);
+   assertEqualsTolerance(part.getVelocity().getDY(), 5800.0, 0.01);
+   assertEquals(part.rotationRate, 0.01);
+
+   // TEARDOWN
+   zoomHelper.setZoom(originalZoom);
+}
+
+void TestSatellitePart::testUpdate_gravityAndNonExpiring()
+{
+   // SETUP
+   TestSatellitePart part(
+      Position(0.0, 42164000.0),
+      Velocity(0.0, 0.0),
+      Angle(0.0),
+      0.0,
+      7.0,
+      3,
+      0.001);
+   const double initialY = part.getPosition().getMetersY();
+
+   // TEST: Advance 150 frames (longer than any fragment/projectile lifetime)
+   for (int i = 0; i < 150; ++i)
+      part.update(1.0);
+
+   // VERIFY: Part falls under gravity, rotates, and never expires
+   assertUnit(part.isAlive());
+   assertUnit(part.getPosition().getMetersY() < initialY);
+   assertUnit(part.getVelocity().getDY() < 0.0);
+   assertEqualsTolerance(part.getOrientation().getRadians(), 0.15, 0.0001);
+}
+
+void TestSatellitePart::testDestroy()
+{
+   // SETUP
+   TestSatellitePart part;
+   part.fragmentCount = 3;
+   std::vector<SpaceObject*> spawned;
+
+   // TEST
+   part.destroy(spawned);
+
+   // VERIFY
+   assertUnit(!part.isAlive());
+   assertEquals(part.getFragmentCount(), 3);
+}
+
+void TestSatellitePart::testOnCollision()
+{
+   // SETUP
+   TestSatellitePart part;
+   std::vector<SpaceObject*> spawned;
+
+   // TEST
+   part.onCollision(spawned);
+
+   // VERIFY
+   assertUnit(!part.isAlive());
+}
+
+void TestSatellitePart::testDraw()
+{
+   // SETUP
+   TestSatellitePart part;
+   Position pt;
+   ogstreamFake fake(pt);
+
+   // TEST
+   part.draw(fake);
+
+   // VERIFY
+   assertUnit(fake.str().find("GPSCenter") != std::string::npos);
+
+   // TEARDOWN
+   fake.str("");
+}
