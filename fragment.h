@@ -1,3 +1,13 @@
+/***********************************************************************
+ * Header File:
+ *    Fragment : Represents a short-lived space debris fragment
+ * Author:
+ *    Alex Giraldo
+ * Summary:
+ *    A generic fragment created when satellites, parts, or the ship
+ *    break apart.
+ ************************************************************************/
+
 #pragma once
 
 #include "expiringObject.h"

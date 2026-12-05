@@ -26,8 +26,8 @@ class SatellitePart : public SpaceObject
 
 public:
    static constexpr double KICK_OFFSET_PIXELS = 4.0;
-   static constexpr double MIN_KICK_SPEED = 5000.0;
-   static constexpr double MAX_KICK_SPEED = 9000.0;
+   static constexpr double MIN_KICK_SPEED = 2500.0;
+   static constexpr double MAX_KICK_SPEED = 4500.0;
    static constexpr double MAX_SPIN_RATE = 0.002;
 
    SatellitePart();

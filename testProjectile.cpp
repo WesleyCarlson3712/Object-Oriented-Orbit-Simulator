@@ -1,3 +1,12 @@
+/***********************************************************************
+ * Source File:
+ *    Test Projectile : Test the Projectile class
+ * Author:
+ *    Alex Giraldo
+ * Summary:
+ *    All the unit tests for Projectile
+ ************************************************************************/
+
 #include "testProjectile.h"
 #include "projectile.h"
 #include "ship.h"

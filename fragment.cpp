@@ -1,3 +1,12 @@
+/***********************************************************************
+ * Source File:
+ *    Fragment : Represents a short-lived space debris fragment
+ * Author:
+ *    Alex Giraldo
+ * Summary:
+ *    Implementation of Fragment spawn physics, spin, and drawing.
+ ************************************************************************/
+
 #include "fragment.h"
 #include "uiDraw.h"
 
@@ -17,7 +26,7 @@ Fragment::Fragment(const SpaceObject& parent, const Angle& kickDirection) :
     const double radians = kickDirection.getRadians();
     const double dirX = std::sin(radians);
     const double dirY = std::cos(radians);
-    const double kickSpeed = random(5000.0, 9000.0);
+    const double kickSpeed = random(2500.0, 4500.0);
 
     position = parent.getPosition();
     position.addPixelsX(4.0 * dirX);

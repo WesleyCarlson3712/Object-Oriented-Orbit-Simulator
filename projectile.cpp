@@ -1,3 +1,12 @@
+/***********************************************************************
+ * Source File:
+ *    Projectile : Represents a projectile fired by the player ship
+ * Author:
+ *    Alex Giraldo
+ * Summary:
+ *    Implementation of Projectile spawn physics and drawing.
+ ************************************************************************/
+
 #include "projectile.h"
 #include "uiDraw.h"
 

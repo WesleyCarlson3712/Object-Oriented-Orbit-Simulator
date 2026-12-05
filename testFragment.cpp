@@ -1,3 +1,12 @@
+/***********************************************************************
+ * Source File:
+ *    Test Fragment : Test the Fragment class
+ * Author:
+ *    Alex Giraldo
+ * Summary:
+ *    All the unit tests for Fragment
+ ************************************************************************/
+
 #include "testFragment.h"
 #include "fragment.h"
 #include "ship.h"
@@ -50,8 +59,8 @@ void TestFragment::testRandomSpawn()
     assertUnit(fragment.getFramesRemaining() >= 50);
     assertUnit(fragment.getFramesRemaining() <= 100);
     assertEqualsTolerance(offset, 4.0 * parentPosition.getZoom(), 0.001);
-    assertUnit(kickSpeed >= 5000.0);
-    assertUnit(kickSpeed <= 9000.0);
+    assertUnit(kickSpeed >= 2500.0);
+    assertUnit(kickSpeed <= 4500.0);
     assertUnit(fragment.rotationRate != 0.0);
 }
 

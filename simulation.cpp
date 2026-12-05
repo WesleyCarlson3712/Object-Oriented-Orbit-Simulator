@@ -76,14 +76,16 @@ bool Simulation::collidesWithEarth(const SpaceObject& object) const
 void Simulation::createInitialObjects()
 {
    // 50 background twinkling stars
-   stars.reserve(50);
+   stars.reserve(200);
    for (int i = 0; i < 50; ++i)
       stars.emplace_back(1000.0, 1000.0);
 
-   // Sputnik: elliptical, retrograde orbit
+   // Sputnik: elliptical, retrograde orbit (rotates CW: 1 rotation / 7.5 real sec)
    addObject(new Sputnik(
       Position(-36515095.13, 21082000.0),
-      Velocity(2050.0, 2684.68)));
+      Velocity(2050.0, 2684.68),
+      Angle(0.0),
+      (2.0 * Angle::PI) / (7.5 * 30.0 * 48.0)));
 
    // 6 GPS Satellites in 20,180 km orbit (initially facing Earth with exact angular velocity)
    // 1. (0.0 m, 26,560,000.0 m)
@@ -122,20 +124,26 @@ void Simulation::createInitialObjects()
       Velocity(-1940.00, -3360.18),
       Angle(Angle::PI / 6.0)));
 
-   // Hubble Space Telescope in GEO
+   // Hubble Space Telescope in GEO (fixed 10 degrees CW of facing left, no spin)
    addObject(new Hubble(
       Position(0.0, -42164000.0),
-      Velocity(3100.0, 0.0)));
+      Velocity(3100.0, 0.0),
+      Angle(10.0 * Angle::PI / 180.0),
+      0.0));
 
-   // SpaceX Crew Dragon in LEO
+   // SpaceX Crew Dragon in LEO (rotates CCW: 1 rotation / 22 real sec)
    addObject(new CrewDragon(
       Position(0.0, 8000000.0),
-      Velocity(-7900.0, 0.0)));
+      Velocity(-7900.0, 0.0),
+      Angle(0.0),
+      -(2.0 * Angle::PI) / (22.0 * 30.0 * 48.0)));
 
-   // SpaceX Starlink in VLEO
+   // SpaceX Starlink in VLEO (rotates CCW: 1 rotation / 27 real sec)
    addObject(new Starlink(
       Position(0.0, -13020000.0),
-      Velocity(5800.0, 0.0)));
+      Velocity(5800.0, 0.0),
+      Angle(0.0),
+      -(2.0 * Angle::PI) / (27.0 * 30.0 * 48.0)));
 }
 
 /**********************************************************************
