@@ -11,6 +11,7 @@
 
 #include "ship.h"
 #include "unitTest.h"
+#include "projectile.h"
 
 /*********************************************
  * TestShip
@@ -33,4 +34,6 @@ private:
    void onCollision();
    void draw_thrustOff();
    void draw_thrustOn();
+   void fire_alive();
+   void fire_dead();
 };

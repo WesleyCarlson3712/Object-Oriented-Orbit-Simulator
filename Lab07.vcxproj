@@ -29,26 +29,26 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v142</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v142</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v142</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v142</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
@@ -143,8 +143,11 @@
     <ClCompile Include="angle.cpp" />
     <ClCompile Include="crewDragon.cpp" />
     <ClCompile Include="earth.cpp" />
+    <ClCompile Include="expiringObject.cpp" />
+    <ClCompile Include="fragment.cpp" />
     <ClCompile Include="gps.cpp" />
     <ClCompile Include="hubble.cpp" />
+    <ClCompile Include="projectile.cpp" />
     <ClCompile Include="satellite.cpp" />
     <ClCompile Include="ship.cpp" />
     <ClCompile Include="star.cpp" />
@@ -157,7 +160,10 @@
     <ClCompile Include="testAcceleration.cpp" />
     <ClCompile Include="testAngle.cpp" />
     <ClCompile Include="testEarth.cpp" />
+    <ClCompile Include="testExpiringObject.cpp" />
+    <ClCompile Include="testFragment.cpp" />
     <ClCompile Include="testPosition.cpp" />
+    <ClCompile Include="testProjectile.cpp" />
     <ClCompile Include="testSatellite.cpp" />
     <ClCompile Include="testShip.cpp" />
     <ClCompile Include="testSimulation.cpp" />
@@ -174,10 +180,13 @@
     <ClInclude Include="acceleration.h" />
     <ClInclude Include="angle.h" />
     <ClInclude Include="earth.h" />
+    <ClInclude Include="expiringObject.h" />
+    <ClInclude Include="fragment.h" />
     <ClInclude Include="gps.h" />
     <ClInclude Include="crewDragon.h" />
     <ClInclude Include="hubble.h" />
     <ClInclude Include="position.h" />
+    <ClInclude Include="projectile.h" />
     <ClInclude Include="satellite.h" />
     <ClInclude Include="ship.h" />
     <ClInclude Include="simulation.h" />
@@ -188,6 +197,9 @@
     <ClInclude Include="test.h" />
     <ClInclude Include="testAcceleration.h" />
     <ClInclude Include="testEarth.h" />
+    <ClInclude Include="testExpiringObject.h" />
+    <ClInclude Include="testFragment.h" />
+    <ClInclude Include="testProjectile.h" />
     <ClInclude Include="testSatellite.h" />
     <ClInclude Include="testShip.h" />
     <ClInclude Include="testSimulation.h" />
