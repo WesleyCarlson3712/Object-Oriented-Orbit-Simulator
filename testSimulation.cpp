@@ -102,7 +102,7 @@ void TestSimulation::construct_default()
 
    // VERIFY
    assertEquals(static_cast<int>(sim.objects.size()), 10);
-   assertEquals(static_cast<int>(sim.stars.size()), 50);
+   assertEquals(static_cast<int>(sim.stars.size()), 200);
    assertUnit(sim.ship.isAlive());
 }
 

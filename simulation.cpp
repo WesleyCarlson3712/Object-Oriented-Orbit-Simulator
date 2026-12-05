@@ -77,7 +77,7 @@ void Simulation::createInitialObjects()
 {
    // 50 background twinkling stars
    stars.reserve(200);
-   for (int i = 0; i < 50; ++i)
+   for (int i = 0; i < 200; ++i)
       stars.emplace_back(1000.0, 1000.0);
 
    // Sputnik: elliptical, retrograde orbit (rotates CW: 1 rotation / 7.5 real sec)
