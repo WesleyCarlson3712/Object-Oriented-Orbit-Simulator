@@ -10,6 +10,7 @@
 #include "testShip.h"
 #include "uiDraw.h"
 #include <cmath>
+#include "projectile.h"
 
  /*****************************************************************
   * RUN
@@ -26,6 +27,8 @@ void TestShip::run()
    update_thrusting();
    update_rotation();
    onCollision();
+   fire_alive();
+   fire_dead();
    draw_thrustOff();
    draw_thrustOn();
 
@@ -206,7 +209,11 @@ void TestShip::onCollision()
 
    // VERIFY
    assertUnit(!ship.isAlive());
-   assertUnit(spawned.empty());
+   assertEquals(spawned.size(), 4);
+
+   // TEARDOWN
+   for (SpaceObject* pObject : spawned)
+       delete pObject;
 }
 
 void TestShip::draw_thrustOff()
@@ -243,4 +250,46 @@ void TestShip::draw_thrustOn()
 
    // TEARDOWN
    fake.str("");
+}
+
+void TestShip::fire_alive()
+{
+    // SETUP
+    Position start(1000.0, 42164000.0);
+    Velocity startVelocity(100.0, 200.0);
+    Ship ship(start, startVelocity, Angle(0.0), 0.0);
+    const double pixelMeters = start.getZoom();
+
+    // TEST
+    Projectile* pProjectile = ship.fire();
+
+    // VERIFY
+    assertUnit(pProjectile != nullptr);
+    if (pProjectile)
+    {
+        assertEqualsTolerance(
+            pProjectile->getPosition().getMetersY(),
+            42164000.0 + 19.0 * pixelMeters, 0.001);
+        assertEqualsTolerance(
+            pProjectile->getVelocity().getDY(), 9200.0, 0.001);
+    }
+
+    // TEARDOWN
+    delete pProjectile;
+}
+
+void TestShip::fire_dead()
+{
+    // SETUP
+    Ship ship;
+    ship.destroy();
+
+    // TEST
+    Projectile* pProjectile = ship.fire();
+
+    // VERIFY
+    assertUnit(pProjectile == nullptr);
+
+    // TEARDOWN
+    delete pProjectile;
 }
