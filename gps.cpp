@@ -8,6 +8,7 @@
  ************************************************************************/
 
 #include "gps.h"
+#include "fragment.h"
 #include "uiDraw.h"
 
 /*********************************************
@@ -88,13 +89,13 @@ void GPS::draw(ogstream& out)
 
 /*********************************************
  * GPS : BREAK APART
- * Break into center, left array, right array (and 2 fragments
- * once Fragment is merged).
+ * Break into center, left array, right array, and 2 fragments.
  *********************************************/
 void GPS::breakApart(std::vector<SpaceObject*>& spawned)
 {
    spawned.push_back(new GPSCenter(*this, Angle(0.0)));
    spawned.push_back(new GPSLeft(*this, Angle(2.0 * Angle::PI / 3.0)));
    spawned.push_back(new GPSRight(*this, Angle(4.0 * Angle::PI / 3.0)));
-   // TODO: Spawn 2 Fragments once Fragment PR is merged (e.g., at PI/3 and 5*PI/3)
+   spawned.push_back(new Fragment(*this, Angle(Angle::PI / 3.0)));
+   spawned.push_back(new Fragment(*this, Angle(5.0 * Angle::PI / 3.0)));
 }

@@ -9,6 +9,7 @@
  ************************************************************************/
 
 #include "satellitePart.h"
+#include "fragment.h"
 #include "uiDraw.h"
 #include <cmath>
 
@@ -37,10 +38,11 @@ SatellitePart::SatellitePart(const SpaceObject& parent,
    double dirX = std::sin(radians);
    double dirY = std::cos(radians);
    double kickSpeed = random(MIN_KICK_SPEED, MAX_KICK_SPEED);
+   double offsetPixels = radius + KICK_OFFSET_PIXELS;
 
    this->position = parent.getPosition();
-   this->position.addPixelsX(KICK_OFFSET_PIXELS * dirX);
-   this->position.addPixelsY(KICK_OFFSET_PIXELS * dirY);
+   this->position.addPixelsX(offsetPixels * dirX);
+   this->position.addPixelsY(offsetPixels * dirY);
 
    this->velocity = parent.getVelocity();
    this->velocity.addDX(kickSpeed * dirX);
@@ -68,10 +70,11 @@ SatellitePart::SatellitePart(const Position& parentPosition,
    double radians = kickDirection.getRadians();
    double dirX = std::sin(radians);
    double dirY = std::cos(radians);
+   double offsetPixels = radius + KICK_OFFSET_PIXELS;
 
    this->position = parentPosition;
-   this->position.addPixelsX(KICK_OFFSET_PIXELS * dirX);
-   this->position.addPixelsY(KICK_OFFSET_PIXELS * dirY);
+   this->position.addPixelsX(offsetPixels * dirX);
+   this->position.addPixelsY(offsetPixels * dirY);
 
    this->velocity = parentVelocity;
    this->velocity.addDX(kickSpeed * dirX);
@@ -119,7 +122,11 @@ void SatellitePart::onCollision(std::vector<SpaceObject*>& spawned)
 void SatellitePart::destroy(std::vector<SpaceObject*>& spawned)
 {
    SpaceObject::destroy();
-   (void)spawned;
-   // Fragment spawning will be enabled once Fragment PR is merged:
-   // spawn `fragmentCount` Fragments evenly spaced around 360 degrees.
+
+   if (fragmentCount <= 0)
+      return;
+
+   double step = (2.0 * Angle::PI) / static_cast<double>(fragmentCount);
+   for (int i = 0; i < fragmentCount; ++i)
+      spawned.push_back(new Fragment(*this, Angle(i * step)));
 }

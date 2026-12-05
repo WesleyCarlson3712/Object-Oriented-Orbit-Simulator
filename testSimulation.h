@@ -33,5 +33,7 @@ private:
    void handleCollisions_objectHitsEarth();
    void handleCollisions_shipHitsObject();
    void handleCollisions_shipHitsEarth();
+   void handleCollisions_projectileHitsSatellite();
+   void handleCollisions_projectileHitsPart();
    void removeInactive();
 };

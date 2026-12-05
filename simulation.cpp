@@ -18,6 +18,7 @@
 #include "hubble.h"
 #include "crewDragon.h"
 #include "starlink.h"
+#include "projectile.h"
 #include "test.h"
 
 const double SIMULATION_SECONDS_PER_FRAME = 48.0;
@@ -155,9 +156,9 @@ void Simulation::handleInput(const Interface* pUI)
    // Main thruster activation (down or up arrow)
    ship.setThrust(pUI->isUp() || pUI->isDown());
 
-   // Fire weapon (stub until Projectile is merged)
+   // Fire weapon
    if (pUI->isSpace())
-      ship.fire();
+      addObject(ship.fire());
 }
 
 /**********************************************************************

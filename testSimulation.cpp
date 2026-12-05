@@ -9,6 +9,9 @@
  ************************************************************************/
 
 #include "testSimulation.h"
+#include "projectile.h"
+#include "sputnik.h"
+#include "gps.h"
 
 namespace
 {
@@ -70,6 +73,8 @@ void TestSimulation::run()
    handleCollisions_objectHitsEarth();
    handleCollisions_shipHitsObject();
    handleCollisions_shipHitsEarth();
+   handleCollisions_projectileHitsSatellite();
+   handleCollisions_projectileHitsPart();
    removeInactive();
 
    report("Simulation");
@@ -249,10 +254,10 @@ void TestSimulation::handleCollisions_shipHitsObject()
    // TEST
    sim.handleCollisions();
 
-   // VERIFY
+   // VERIFY: Ship dead (+4 fragments), object dead (+2 spawned) => 1 + 4 + 2 = 7
    assertUnit(!sim.ship.isAlive());
    assertUnit(!pObj->isAlive());
-   assertEquals(static_cast<int>(sim.objects.size()), 3);
+   assertEquals(static_cast<int>(sim.objects.size()), 7);
 
    // TEARDOWN
    zoomHelper.setZoom(originalZoom);
@@ -271,8 +276,69 @@ void TestSimulation::handleCollisions_shipHitsEarth()
    // TEST
    sim.handleCollisions();
 
-   // VERIFY
+   // VERIFY: Ship dead and spawns 4 fragments
    assertUnit(!sim.ship.isAlive());
+   assertEquals(static_cast<int>(sim.objects.size()), 4);
+
+   // TEARDOWN
+   zoomHelper.setZoom(originalZoom);
+}
+
+void TestSimulation::handleCollisions_projectileHitsSatellite()
+{
+   // SETUP
+   Position zoomHelper;
+   double originalZoom = zoomHelper.getZoom();
+   zoomHelper.setZoom(1000.0);
+
+   Simulation sim(false);
+   // Sputnik radius = 4 px, Projectile radius = 1 px -> 3 px apart collides
+   Sputnik* pSputnik = new Sputnik(Position(25000000.0, 0.0), Velocity(0.0, 3000.0));
+   Projectile* pBullet = new Projectile(Position(25003000.0, 0.0), Velocity(0.0, 0.0));
+   sim.addObject(pSputnik);
+   sim.addObject(pBullet);
+
+   // TEST
+   sim.handleCollisions();
+   sim.removeInactive();
+
+   // VERIFY: Bullet and Sputnik removed; 4 live Sputnik fragments remain
+   assertEquals(static_cast<int>(sim.objects.size()), 4);
+   for (SpaceObject* pObj : sim.objects)
+   {
+      assertUnit(pObj->isAlive());
+      assertEquals(pObj->getRadius(), 2.0);
+   }
+
+   // TEARDOWN
+   zoomHelper.setZoom(originalZoom);
+}
+
+void TestSimulation::handleCollisions_projectileHitsPart()
+{
+   // SETUP
+   Position zoomHelper;
+   double originalZoom = zoomHelper.getZoom();
+   zoomHelper.setZoom(1000.0);
+
+   Simulation sim(false);
+   GPS parent(Position(25000000.0, 0.0), Velocity(0.0, 3000.0));
+   GPSCenter* pPart = new GPSCenter(parent, Angle(0.0));
+   Projectile* pBullet = new Projectile(pPart->getPosition(), Velocity(0.0, 0.0));
+   sim.addObject(pPart);
+   sim.addObject(pBullet);
+
+   // TEST
+   sim.handleCollisions();
+   sim.removeInactive();
+
+   // VERIFY: Bullet and GPSCenter removed; 3 live fragments remain
+   assertEquals(static_cast<int>(sim.objects.size()), 3);
+   for (SpaceObject* pObj : sim.objects)
+   {
+      assertUnit(pObj->isAlive());
+      assertEquals(pObj->getRadius(), 2.0);
+   }
 
    // TEARDOWN
    zoomHelper.setZoom(originalZoom);

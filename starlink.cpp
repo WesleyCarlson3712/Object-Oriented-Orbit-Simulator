@@ -8,6 +8,7 @@
  ************************************************************************/
 
 #include "starlink.h"
+#include "fragment.h"
 #include "uiDraw.h"
 
 /*********************************************
@@ -70,12 +71,12 @@ void Starlink::draw(ogstream& out)
 
 /*********************************************
  * Starlink : BREAK APART
- * Break into body and solar array (and 2 fragments
- * once Fragment is merged).
+ * Break into body, solar array, and 2 fragments.
  *********************************************/
 void Starlink::breakApart(std::vector<SpaceObject*>& spawned)
 {
    spawned.push_back(new StarlinkBody(*this, Angle(0.0)));
    spawned.push_back(new StarlinkArray(*this, Angle(Angle::PI)));
-   // TODO: Spawn 2 Fragments once Fragment PR is merged (e.g., at PI/2 and 3*PI/2)
+   spawned.push_back(new Fragment(*this, Angle(Angle::PI / 2.0)));
+   spawned.push_back(new Fragment(*this, Angle(3.0 * Angle::PI / 2.0)));
 }

@@ -96,8 +96,8 @@ void TestSatellitePart::testConstruct_fromParent()
    assertUnit(part.isAlive());
    assertEquals(part.getRadius(), 8.0);
    assertEquals(part.getFragmentCount(), 3);
-   // 4 pixels along +X at 1000 m/px = +4000 m
-   assertEqualsTolerance(part.getPosition().getMetersX(), 4000.0, 0.01);
+   // (radius 8 + 4) = 12 pixels along +X at 1000 m/px = +12000 m
+   assertEqualsTolerance(part.getPosition().getMetersX(), 12000.0, 0.01);
    assertEqualsTolerance(part.getPosition().getMetersY(), 26560000.0, 0.01);
    // Kick speed in [5000, 9000] added to parent dx = -3880
    double addedDX = part.getVelocity().getDX() - (-3880.0);
@@ -126,8 +126,9 @@ void TestSatellitePart::testConstruct_deterministic()
    // VERIFY
    assertEquals(part.getRadius(), 7.0);
    assertEquals(part.getFragmentCount(), 4);
+   // (radius 7 + 4) = 11 pixels along +Y at 1000 m/px = +11000 m
    assertEqualsTolerance(part.getPosition().getMetersX(), 1000000.0, 0.01);
-   assertEqualsTolerance(part.getPosition().getMetersY(), 20004000.0, 0.01);
+   assertEqualsTolerance(part.getPosition().getMetersY(), 20011000.0, 0.01);
    assertEqualsTolerance(part.getVelocity().getDX(), 100.0, 0.01);
    assertEqualsTolerance(part.getVelocity().getDY(), 5800.0, 0.01);
    assertEquals(part.rotationRate, 0.01);
@@ -164,6 +165,7 @@ void TestSatellitePart::testDestroy()
 {
    // SETUP
    TestSatellitePart part;
+   part.position.setMeters(0.0, 26560000.0);
    part.fragmentCount = 3;
    std::vector<SpaceObject*> spawned;
 
@@ -173,12 +175,21 @@ void TestSatellitePart::testDestroy()
    // VERIFY
    assertUnit(!part.isAlive());
    assertEquals(part.getFragmentCount(), 3);
+   assertEquals(static_cast<int>(spawned.size()), 3);
+   for (SpaceObject* pFrag : spawned)
+      assertEquals(pFrag->getRadius(), 2.0);
+
+   // TEARDOWN
+   for (SpaceObject* pFrag : spawned)
+      delete pFrag;
 }
 
 void TestSatellitePart::testOnCollision()
 {
    // SETUP
    TestSatellitePart part;
+   part.position.setMeters(0.0, 26560000.0);
+   part.fragmentCount = 2;
    std::vector<SpaceObject*> spawned;
 
    // TEST
@@ -186,6 +197,13 @@ void TestSatellitePart::testOnCollision()
 
    // VERIFY
    assertUnit(!part.isAlive());
+   assertEquals(static_cast<int>(spawned.size()), 2);
+   for (SpaceObject* pFrag : spawned)
+      assertEquals(pFrag->getRadius(), 2.0);
+
+   // TEARDOWN
+   for (SpaceObject* pFrag : spawned)
+      delete pFrag;
 }
 
 void TestSatellitePart::testDraw()

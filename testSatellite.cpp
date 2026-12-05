@@ -256,10 +256,14 @@ void TestSatellite::testSputnik()
    assertUnit(sputnik.isAlive());
    assertEquals(sputnik.getRadius(), 4.0);
    assertUnit(fake.str().find("Sputnik") != std::string::npos);
-   assertUnit(parts.empty());
+   assertEquals(static_cast<int>(parts.size()), 4);
+   for (SpaceObject* pFrag : parts)
+      assertEquals(pFrag->getRadius(), 2.0);
 
    // TEARDOWN
    fake.str("");
+   for (SpaceObject* pFrag : parts)
+      delete pFrag;
 }
 
 /*********************************************************
@@ -283,10 +287,12 @@ void TestSatellite::testGPS()
    assertUnit(gps.isAlive());
    assertEquals(gps.getRadius(), 12.0);
    assertUnit(fake.str().find("GPS") != std::string::npos);
-   assertEquals(static_cast<int>(parts.size()), 3);
+   assertEquals(static_cast<int>(parts.size()), 5);
    assertEquals(parts[0]->getRadius(), 7.0);
    assertEquals(parts[1]->getRadius(), 8.0);
    assertEquals(parts[2]->getRadius(), 8.0);
+   assertEquals(parts[3]->getRadius(), 2.0);
+   assertEquals(parts[4]->getRadius(), 2.0);
    assertEqualsTolerance(
       gps.getOrientation().getRadians(),
       initialOrientation + GPS::GPS_ROTATION_RATE * 48.0,
@@ -348,10 +354,12 @@ void TestSatellite::testCrewDragon()
    assertUnit(dragon.isAlive());
    assertEquals(dragon.getRadius(), 7.0);
    assertUnit(fake.str().find("CrewDragon") != std::string::npos);
-   assertEquals(static_cast<int>(parts.size()), 3);
+   assertEquals(static_cast<int>(parts.size()), 5);
    assertEquals(parts[0]->getRadius(), 6.0);
    assertEquals(parts[1]->getRadius(), 6.0);
    assertEquals(parts[2]->getRadius(), 6.0);
+   assertEquals(parts[3]->getRadius(), 2.0);
+   assertEquals(parts[4]->getRadius(), 2.0);
 
    // TEARDOWN
    fake.str("");
@@ -378,9 +386,11 @@ void TestSatellite::testStarlink()
    assertUnit(starlink.isAlive());
    assertEquals(starlink.getRadius(), 6.0);
    assertUnit(fake.str().find("Starlink") != std::string::npos);
-   assertEquals(static_cast<int>(parts.size()), 2);
+   assertEquals(static_cast<int>(parts.size()), 4);
    assertEquals(parts[0]->getRadius(), 2.0);
    assertEquals(parts[1]->getRadius(), 4.0);
+   assertEquals(parts[2]->getRadius(), 2.0);
+   assertEquals(parts[3]->getRadius(), 2.0);
 
    // TEARDOWN
    fake.str("");
