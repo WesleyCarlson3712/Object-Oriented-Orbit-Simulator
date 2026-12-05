@@ -9,6 +9,8 @@
 
 #include "ship.h"
 #include "uiDraw.h"
+#include "fragment.h"
+#include "projectile.h"
 
  /*********************************************
   * Ship : DEFAULT CONSTRUCTOR
@@ -85,9 +87,24 @@ void Ship::thrust(double time)
  * Ship : FIRE
  * Stub for future projectile firing.
  *********************************************/
-void Ship::fire()
+Projectile* Ship::fire() const
 {
-   // Stub for future projectile implementation
+    if (!isAlive())
+        return nullptr;
+
+    return new Projectile(*this);
+}
+
+void Ship::onCollision(std::vector<SpaceObject*>& spawned)
+{
+    destroy();
+
+    for (double degrees = 0.0; degrees < 360.0; degrees += 90.0)
+    {
+        Angle angle;
+        angle.setDegrees(degrees);
+        spawned.push_back(new Fragment(*this, angle));
+    }
 }
 
 /*********************************************

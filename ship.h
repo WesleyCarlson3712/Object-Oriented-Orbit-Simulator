@@ -14,6 +14,7 @@
 #include "thrust.h"
 
 class TestShip;
+class Projectile;
 
 /*********************************************
  * Ship
@@ -35,7 +36,8 @@ public:
 
    void turn(double amount);
    void thrust(double time);
-   void fire();
+   Projectile* fire() const;
+   void onCollision(std::vector<SpaceObject*>& spawned) override;
 
    void update(double time) override;
    void draw(ogstream& out) override;
