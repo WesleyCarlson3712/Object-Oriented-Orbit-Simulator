@@ -1,3 +1,12 @@
+/***********************************************************************
+ * Source File:
+ *    ExpiringObject : Abstract base class for timed space objects
+ * Author:
+ *    Alex Giraldo
+ * Summary:
+ *    Implementation of ExpiringObject physics and lifetime expiration.
+ ************************************************************************/
+
 #include "expiringObject.h"
 
 ExpiringObject::ExpiringObject() :

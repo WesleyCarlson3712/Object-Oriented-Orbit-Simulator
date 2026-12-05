@@ -8,6 +8,7 @@
  ************************************************************************/
 
 #include "sputnik.h"
+#include "fragment.h"
 #include "uiDraw.h"
 
  /*********************************************
@@ -42,9 +43,12 @@ void Sputnik::draw(ogstream& out)
 
 /*********************************************
  * Sputnik : BREAK APART
- * Stub for future collision handling.
+ * Break into 4 fragments evenly spaced around 360 degrees.
  *********************************************/
 void Sputnik::breakApart(std::vector<SpaceObject*>& spawned)
 {
-   (void)spawned;
+   spawned.push_back(new Fragment(*this, Angle(0.0)));
+   spawned.push_back(new Fragment(*this, Angle(Angle::PI / 2.0)));
+   spawned.push_back(new Fragment(*this, Angle(Angle::PI)));
+   spawned.push_back(new Fragment(*this, Angle(3.0 * Angle::PI / 2.0)));
 }

@@ -10,11 +10,45 @@
 #pragma once
 
 #include "satellite.h"
+#include "satellitePart.h"
 
- /*********************************************
-  * GPS
-  * Child class of Satellite representing a GPS satellite.
-  *********************************************/
+/*********************************************
+ * GPSCenter
+ * Detached center body of a broken GPS satellite.
+ *********************************************/
+class GPSCenter : public SatellitePart
+{
+public:
+   GPSCenter(const SpaceObject& parent, const Angle& kickDirection);
+   void draw(ogstream& out) override;
+};
+
+/*********************************************
+ * GPSLeft
+ * Detached left solar array of a broken GPS satellite.
+ *********************************************/
+class GPSLeft : public SatellitePart
+{
+public:
+   GPSLeft(const SpaceObject& parent, const Angle& kickDirection);
+   void draw(ogstream& out) override;
+};
+
+/*********************************************
+ * GPSRight
+ * Detached right solar array of a broken GPS satellite.
+ *********************************************/
+class GPSRight : public SatellitePart
+{
+public:
+   GPSRight(const SpaceObject& parent, const Angle& kickDirection);
+   void draw(ogstream& out) override;
+};
+
+/*********************************************
+ * GPS
+ * Child class of Satellite representing a GPS satellite.
+ *********************************************/
 class GPS : public Satellite
 {
 public:

@@ -1,3 +1,12 @@
+/***********************************************************************
+ * Header File:
+ *    Test Projectile : Test the Projectile class
+ * Author:
+ *    Alex Giraldo
+ * Summary:
+ *    All the unit tests for Projectile
+ ************************************************************************/
+
 #pragma once
 
 #include "unitTest.h"

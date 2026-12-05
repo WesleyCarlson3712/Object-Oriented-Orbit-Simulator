@@ -1,3 +1,12 @@
+/***********************************************************************
+ * Header File:
+ *    Projectile : Represents a projectile fired by the player ship
+ * Author:
+ *    Alex Giraldo
+ * Summary:
+ *    A fast-moving bullet launched from the Dream Chaser ship.
+ ************************************************************************/
+
 #pragma once
 
 #include "expiringObject.h"

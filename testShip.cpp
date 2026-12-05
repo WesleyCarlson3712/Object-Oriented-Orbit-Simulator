@@ -209,7 +209,7 @@ void TestShip::onCollision()
 
    // VERIFY
    assertUnit(!ship.isAlive());
-   assertEquals(spawned.size(), 4);
+   assertEquals(static_cast<int>(spawned.size()), 4);
 
    // TEARDOWN
    for (SpaceObject* pObject : spawned)

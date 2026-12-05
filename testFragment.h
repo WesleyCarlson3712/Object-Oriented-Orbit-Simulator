@@ -1,3 +1,12 @@
+/***********************************************************************
+ * Header File:
+ *    Test Fragment : Test the Fragment class
+ * Author:
+ *    Alex Giraldo
+ * Summary:
+ *    All the unit tests for Fragment
+ ************************************************************************/
+
 #pragma once
 
 #include "unitTest.h"

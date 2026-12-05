@@ -19,10 +19,10 @@
 #include "testShip.h"
 #include "testStar.h"
 #include "testSimulation.h"
+#include "testSatellitePart.h"
 #include "testExpiringObject.h"
 #include "testFragment.h"
 #include "testProjectile.h"
-
 
 #ifdef _WIN32
 #include <windows.h>
@@ -54,6 +54,7 @@ void testRunner()
    TestShip().run();
    TestStar().run();
    TestSimulation().run();
+   TestSatellitePart().run();
    TestExpiringObject().run();
    TestFragment().run();
    TestProjectile().run();

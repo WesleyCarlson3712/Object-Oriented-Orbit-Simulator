@@ -1,3 +1,12 @@
+/***********************************************************************
+ * Header File:
+ *    Test ExpiringObject : Test the ExpiringObject class
+ * Author:
+ *    Alex Giraldo
+ * Summary:
+ *    All unit tests for ExpiringObject, acting as a test double.
+ ************************************************************************/
+
 #pragma once
 
 #include "expiringObject.h"
